@@ -345,6 +345,44 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
       ],
     }),
+    Spec.make("environment", {
+      description: "Manage the project environment manifest",
+      commands: [
+        Spec.make("show", {
+          description: "Show the project environment manifest",
+          params: {
+            json: Flag.Boolean("json").pipe(
+              Flag.withDescription("Print the manifest as JSON"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("init", {
+          description: "Create or update .opencode/environment.json",
+          params: {
+            force: Flag.Boolean("force").pipe(
+              Flag.withAlias("f"),
+              Flag.withDescription("Replace the existing manifest instead of merging into it"),
+              Flag.withDefault(false),
+            ),
+            json: Flag.Boolean("json").pipe(
+              Flag.withDescription("Print the written manifest as JSON"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("verify", {
+          description: "Run the manifest's declared commands and record the result",
+          params: {
+            timeout: Flag.Int("timeout").pipe(
+              Flag.withSchema(Schema.Int.check(Schema.isGreaterThan(0))),
+              Flag.withDescription("Timeout per command in milliseconds"),
+              Flag.optional,
+            ),
+          },
+        }),
+      ],
+    }),
     Spec.make("models", {
       description: "List all available models",
       globalFlags: ServerFlags,
