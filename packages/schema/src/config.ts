@@ -95,6 +95,16 @@ export class Info extends Schema.Class<Info>("Config.Info")({
   skills: Schema.String.pipe(Schema.Array, optional).annotate({
     description: "Additional paths or URLs to discover skills from",
   }),
+  marketplace: Schema.Struct({
+    sources: Schema.String.pipe(Schema.Array, optional).annotate({
+      description:
+        "Additional marketplace index sources (HTTP(S) index.json URLs, local index.json paths, or git repository URLs)",
+    }),
+  })
+    .pipe(optional)
+    .annotate({
+      description: "Marketplace catalog configuration",
+    }),
   commands: Schema.Record(Schema.String, ConfigCommand.Info).pipe(optional).annotate({
     description: "Named slash command definitions",
   }),
