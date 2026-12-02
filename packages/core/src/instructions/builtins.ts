@@ -3,6 +3,7 @@ export * as InstructionBuiltIns from "./builtins.js"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { Context, DateTime, Effect, Layer, Schema } from "effect"
 import { Global } from "@opencode/util/global"
+import { EnvironmentBriefing } from "../environment/briefing.js"
 import { Location } from "../location.js"
 import { Instructions } from "./index.js"
 
@@ -26,6 +27,7 @@ const layer = Layer.effect(
   Effect.gen(function* () {
     const global = yield* Global.Service
     const location = yield* Location.Service
+    const briefing = yield* EnvironmentBriefing.Service
     return Service.of({
       load: (input) =>
         Effect.succeed(
@@ -42,20 +44,36 @@ const layer = Layer.effect(
             Instructions.make({
               key: Instructions.Key.make("core/environment"),
               codec: Schema.toCodecJson(Schema.String),
-              read: Effect.sync(() =>
-                environment(input?.cwd, {
-                  directory: location.directory,
-                  projectDirectory: location.project.directory,
-                  git: location.vcs?.type === "git" ? "yes" : "no",
-                  platform: process.platform,
-                  temporary: global.tmp,
-                }),
-              ),
+              read: Effect.gen(function* () {
+                return environment(
+                  input?.cwd,
+                  {
+                    directory: location.directory,
+                    projectDirectory: location.project.directory,
+                    git: location.vcs?.type === "git" ? "yes" : "no",
+                    platform: process.platform,
+                    temporary: global.tmp,
+                  },
+                  yield* briefing.read(),
+                )
+              }),
               render: {
                 initial: (environment) =>
                   ["Here is some useful information about the environment you are running in:", environment].join("\n"),
-                changed: (_previous, environment) =>
-                  ["The environment you are running in is now:", environment].join("\n"),
+                changed: (previous, environment) => {
+                  const before = previous.split("\n")
+                  const after = environment.split("\n")
+                  const seen = new Set(before)
+                  const kept = new Set(after)
+                  const added = after.filter((line) => line !== "<env>" && line !== "</env>" && !seen.has(line))
+                  const removed = before
+                    .filter((line) => line !== "<env>" && line !== "</env>" && !kept.has(line))
+                    .map((line) => `  Removed: ${line.trim()}`)
+                  if (added.length === 0 && removed.length === 0) return undefined
+                  return ["The environment you are running in is now:", "<env>", ...added, ...removed, "</env>"].join(
+                    "\n",
+                  )
+                },
               },
             }),
           ]),
@@ -77,15 +95,19 @@ function environment(
     readonly platform: string
     readonly temporary: string
   },
+  briefing: EnvironmentBriefing.Report | undefined,
 ) {
   if (!cwd || (cwd.machine === undefined && cwd.path === local.directory))
-    return box([
-      `  Working directory: ${local.directory}`,
-      `  Workspace root folder: ${local.projectDirectory}`,
-      `  Is directory a git repo: ${local.git}`,
-      `  Platform: ${local.platform}`,
-      preferTemporary(local.temporary),
-    ])
+    return EnvironmentBriefing.box(
+      [
+        `  Working directory: ${local.directory}`,
+        `  Workspace root folder: ${local.projectDirectory}`,
+        `  Is directory a git repo: ${local.git}`,
+        `  Platform: ${local.platform}`,
+        preferTemporary(local.temporary),
+      ],
+      briefing === undefined ? [] : EnvironmentBriefing.lines(briefing),
+    )
   if (cwd.machine)
     return box([
       `  Working directory: ${cwd.path}`,
@@ -100,4 +122,8 @@ const box = (lines: ReadonlyArray<string>) => ["<env>", ...lines, "</env>"].join
 const preferTemporary = (path: string) =>
   `  Prefer ${path} over generic system temporary directories such as /tmp; it is pre-created and approved for external access.`
 
-export const node = makeLocationNode({ service: Service, layer, deps: [Global.node, Location.node] })
+export const node = makeLocationNode({
+  service: Service,
+  layer,
+  deps: [EnvironmentBriefing.node, Global.node, Location.node],
+})

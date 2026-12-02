@@ -31,7 +31,9 @@ import { VideoGeneration } from "../video-generation.js"
 import { Worktree } from "../worktree.js"
 import { WorktreeStrategies } from "../worktree/strategies.js"
 import { Bus } from "../bus.js"
+import { EnvironmentBriefing } from "../environment/briefing.js"
 import { Environment } from "../environment/index.js"
+import { ProjectEnvironment } from "../environment/manifest.js"
 import { FileAccess } from "../file-access.js"
 import { FileMutation } from "../file-mutation.js"
 import { FileWrite } from "../file-write.js"
@@ -73,6 +75,7 @@ import { SkillDiscovery } from "../skill/discovery.js"
 import { Watcher } from "../filesystem/watcher.js"
 import { PatchTool } from "../tool/plugin/patch.js"
 import { EditTool } from "../tool/plugin/edit.js"
+import { EnvironmentTool } from "../tool/plugin/environment.js"
 import { GlobTool } from "../tool/plugin/glob.js"
 import { GrepTool } from "../tool/plugin/grep.js"
 import { ImageGenerateTool } from "../tool/plugin/image-generate.js"
@@ -142,6 +145,8 @@ const nodes = [
   Credential.node,
   Bus.node,
   Environment.node,
+  EnvironmentBriefing.node,
+  ProjectEnvironment.node,
   FileAccess.node,
   FileMutation.node,
   FileWrite.node,
@@ -222,6 +227,7 @@ const pre = [
   VerbosityPlugin.Plugin,
   IdentityPlugin.Plugin,
   EditTool.Plugin,
+  EnvironmentTool.Plugin,
   GlobTool.Plugin,
   GrepTool.Plugin,
   ImageGenerateTool.Plugin,
