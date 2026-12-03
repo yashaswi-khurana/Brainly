@@ -9,13 +9,12 @@ export const ItemType = Schema.Literals(["mcp", "skill", "plugin", "bundle"]).an
 })
 export type ItemType = typeof ItemType.Type
 
-export const ID = Schema.String.pipe(
+export const ID = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9._-]*$/u)).pipe(
   Schema.brand("Marketplace.ID"),
   Schema.annotate({
     identifier: "Marketplace.ID",
     description: "A safe slug: lowercase alphanumerics, dots, underscores and hyphens, never a path.",
   }),
-  Schema.check(Schema.isPattern(/^[a-z0-9][a-z0-9._-]*$/u)),
 )
 export type ID = typeof ID.Type
 
@@ -85,8 +84,8 @@ export const Requirement = Schema.Struct({
   }),
 }).annotate({ identifier: "Marketplace.Requirement" })
 
-export interface Item extends Schema.Schema.Type<typeof Item> {}
-export const Item = Schema.Struct({
+export interface ItemInfo extends Schema.Schema.Type<typeof ItemInfo> {}
+export const ItemInfo = Schema.Struct({
   id: ID,
   type: ItemType,
   name: Schema.String,
@@ -102,17 +101,18 @@ export const Item = Schema.Struct({
   files: Schema.String.pipe(Schema.Array, optional).annotate({
     description: "Files the item provides. Required for skill and bundle items, and must include SKILL.md or <id>.md.",
   }),
-})
-  .annotate({ identifier: "Marketplace.Item" })
-  .check(
-    Schema.makeFilter((item) => {
-      if (item.type !== "skill" && item.type !== "bundle") return undefined
-      if (item.files === undefined) return `${item.type} items must list files including SKILL.md or ${item.id}.md`
-      return item.files.includes("SKILL.md") || item.files.includes(`${item.id}.md`)
-        ? undefined
-        : `${item.type} items must include SKILL.md or ${item.id}.md in files`
-    }),
-  )
+}).annotate({ identifier: "Marketplace.ItemInfo" })
+
+export interface Item extends Schema.Schema.Type<typeof Item> {}
+export const Item = ItemInfo.annotate({ identifier: "Marketplace.Item" }).check(
+  Schema.makeFilter((item) => {
+    if (item.type !== "skill" && item.type !== "bundle") return undefined
+    if (item.files === undefined) return `${item.type} items must list files including SKILL.md or ${item.id}.md`
+    return item.files.includes("SKILL.md") || item.files.includes(`${item.id}.md`)
+      ? undefined
+      : `${item.type} items must include SKILL.md or ${item.id}.md in files`
+  }),
+)
 
 export interface Index extends Schema.Schema.Type<typeof Index> {}
 export const Index = Schema.Struct({
@@ -146,3 +146,50 @@ export const Lock = Schema.Struct({
   }),
   installs: Schema.Array(Install),
 }).annotate({ identifier: "Marketplace.Lock" })
+
+export interface BundledSource extends Schema.Schema.Type<typeof BundledSource> {}
+export const BundledSource = Schema.Struct({
+  type: Schema.tag("bundled"),
+}).annotate({ identifier: "Marketplace.BundledSource" })
+
+export interface SanitizedHttpSource extends Schema.Schema.Type<typeof SanitizedHttpSource> {}
+export const SanitizedHttpSource = Schema.Struct({
+  type: Schema.tag("http"),
+  url: Schema.String.annotate({ description: "Sanitized HTTP(S) URL of the marketplace index." }),
+}).annotate({ identifier: "Marketplace.SanitizedHttpSource" })
+
+export interface SanitizedLocalSource extends Schema.Schema.Type<typeof SanitizedLocalSource> {}
+export const SanitizedLocalSource = Schema.Struct({
+  type: Schema.tag("local"),
+}).annotate({ identifier: "Marketplace.SanitizedLocalSource" })
+
+export type SourceInfo = BundledSource | SanitizedHttpSource | GitSource | SanitizedLocalSource
+export const SourceInfo = Schema.Union([BundledSource, SanitizedHttpSource, GitSource, SanitizedLocalSource]).pipe(
+  Schema.toTaggedUnion("type"),
+  Schema.annotate({ identifier: "Marketplace.SourceInfo" }),
+)
+
+export interface PreviewEntrypoints extends Schema.Schema.Type<typeof PreviewEntrypoints> {}
+export const PreviewEntrypoints = Schema.Struct({
+  server: Schema.String.pipe(optional),
+  gui: Schema.String.pipe(optional),
+  tui: Schema.String.pipe(optional),
+}).annotate({ identifier: "Marketplace.PreviewEntrypoints" })
+
+export interface Preview extends Schema.Schema.Type<typeof Preview> {}
+export const Preview = Schema.Struct({
+  id: ID,
+  type: ItemType,
+  name: Schema.String,
+  description: Schema.String,
+  files: Schema.String.pipe(Schema.Array, optional),
+  permissions: Permissions.pipe(optional),
+  command: Schema.String.pipe(Schema.Array, optional),
+  urlHost: Schema.String.pipe(optional),
+  env: Schema.String.pipe(Schema.Array, optional),
+  headers: Schema.String.pipe(Schema.Array, optional),
+  spec: Schema.String.pipe(optional),
+  version: Schema.String.pipe(optional),
+  entrypoints: PreviewEntrypoints.pipe(optional),
+  riskSummary: Schema.String.pipe(optional),
+}).annotate({ identifier: "Marketplace.Preview" })

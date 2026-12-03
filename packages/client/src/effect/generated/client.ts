@@ -370,6 +370,18 @@ import type {
   ConfigShellsOutput,
   ExperimentalConfigUpdateInput,
   ExperimentalConfigUpdateOutput,
+  ExperimentalMarketplaceSourcesInput,
+  ExperimentalMarketplaceSourcesOutput,
+  ExperimentalMarketplaceSearchInput,
+  ExperimentalMarketplaceSearchOutput,
+  ExperimentalMarketplaceInstalledInput,
+  ExperimentalMarketplaceInstalledOutput,
+  ExperimentalMarketplacePreviewInput,
+  ExperimentalMarketplacePreviewOutput,
+  ExperimentalMarketplaceInstallInput,
+  ExperimentalMarketplaceInstallOutput,
+  ExperimentalMarketplaceRemoveInput,
+  ExperimentalMarketplaceRemoveOutput,
 } from "../api/api.js"
 import { ClientError } from "./client-error.js"
 
@@ -2294,6 +2306,62 @@ const adaptGroupExperimentalConfig = (raw: RawClient["server.config"]) => ({
   update: EndpointExperimentalConfigUpdate(raw),
 })
 
+const EndpointExperimentalMarketplaceSources =
+  (raw: RawClient["server.marketplace"]) => (input?: ExperimentalMarketplaceSourcesInput) =>
+    preserveEffect<ExperimentalMarketplaceSourcesOutput>()(
+      raw["marketplace.sources"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalMarketplaceSearch =
+  (raw: RawClient["server.marketplace"]) => (input?: ExperimentalMarketplaceSearchInput) =>
+    preserveEffect<ExperimentalMarketplaceSearchOutput>()(
+      raw["marketplace.search"]({
+        query: { location: input?.["location"], query: input?.["query"], type: input?.["type"] },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalMarketplaceInstalled =
+  (raw: RawClient["server.marketplace"]) => (input?: ExperimentalMarketplaceInstalledInput) =>
+    preserveEffect<ExperimentalMarketplaceInstalledOutput>()(
+      raw["marketplace.installed"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalMarketplacePreview =
+  (raw: RawClient["server.marketplace"]) => (input: ExperimentalMarketplacePreviewInput) =>
+    preserveEffect<ExperimentalMarketplacePreviewOutput>()(
+      raw["marketplace.preview"]({
+        params: { id: input["id"] },
+        query: { location: input["location"], version: input["version"], scope: input["scope"] },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalMarketplaceInstall =
+  (raw: RawClient["server.marketplace"]) => (input: ExperimentalMarketplaceInstallInput) =>
+    preserveEffect<ExperimentalMarketplaceInstallOutput>()(
+      raw["marketplace.install"]({
+        query: { location: input["location"] },
+        payload: { id: input["id"], version: input["version"], scope: input["scope"] },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalMarketplaceRemove =
+  (raw: RawClient["server.marketplace"]) => (input: ExperimentalMarketplaceRemoveInput) =>
+    preserveEffect<ExperimentalMarketplaceRemoveOutput>()(
+      raw["marketplace.remove"]({
+        query: { location: input["location"] },
+        payload: { id: input["id"], scope: input["scope"] },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const adaptGroupExperimentalMarketplace = (raw: RawClient["server.marketplace"]) => ({
+  sources: EndpointExperimentalMarketplaceSources(raw),
+  search: EndpointExperimentalMarketplaceSearch(raw),
+  installed: EndpointExperimentalMarketplaceInstalled(raw),
+  preview: EndpointExperimentalMarketplacePreview(raw),
+  install: EndpointExperimentalMarketplaceInstall(raw),
+  remove: EndpointExperimentalMarketplaceRemove(raw),
+})
+
 const adaptClient = (raw: RawClient) => {
   const client = {
     server: adaptGroupServer(raw["server.server"]),
@@ -2313,6 +2381,7 @@ const adaptClient = (raw: RawClient) => {
       usage: adaptGroupExperimentalUsage(raw["server.usage"]),
       flag: adaptGroupExperimentalFlag(raw["server.flag"]),
       config: adaptGroupExperimentalConfig(raw["server.config"]),
+      marketplace: adaptGroupExperimentalMarketplace(raw["server.marketplace"]),
     },
     message: adaptGroupMessage(raw["server.message"]),
     model: adaptGroupModel(raw["server.model"]),

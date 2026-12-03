@@ -434,6 +434,37 @@ export type ConfigModelReasoning =
 
 export type ConfigShellOption = { path: string; name: string; acceptable: boolean }
 
+export type MarketplaceBundledSource = { type: "bundled" }
+
+export type MarketplaceSanitizedHttpSource = { type: "http"; url: string }
+
+export type MarketplaceGitSource = { type: "git"; repository: string; ref?: string }
+
+export type MarketplaceSanitizedLocalSource = { type: "local" }
+
+export type MarketplaceID = string
+
+export type MarketplaceItemType = "mcp" | "skill" | "plugin" | "bundle"
+
+export type MarketplaceHttpSource = { type: "http"; base: string }
+
+export type MarketplaceNpmSource = { type: "npm"; package: string }
+
+export type MarketplaceLocalSource = { type: "local"; path: string }
+
+export type MarketplacePermissions = {
+  commands?: Array<string>
+  network?: Array<string>
+  env?: Array<string>
+  filesystem?: Array<string>
+}
+
+export type MarketplaceRequirement = { minVersion?: string; platforms?: Array<string> }
+
+export type MarketplaceInstallScope = "global" | "project"
+
+export type MarketplacePreviewEntrypoints = { server?: string; gui?: string; tui?: string }
+
 export type LocationPublicRef = { directory: AbsolutePath }
 
 export type FileSystemWrite = { path: AbsolutePath }
@@ -1149,6 +1180,35 @@ export type ConfigModelCapabilities = {
   output?: Array<string>
   temperature?: boolean
   reasoning?: ConfigModelReasoning
+}
+
+export type MarketplaceSourceInfo =
+  | MarketplaceBundledSource
+  | MarketplaceSanitizedHttpSource
+  | MarketplaceGitSource
+  | MarketplaceSanitizedLocalSource
+
+export type MarketplaceSource =
+  | MarketplaceHttpSource
+  | MarketplaceGitSource
+  | MarketplaceNpmSource
+  | MarketplaceLocalSource
+
+export type MarketplacePreview = {
+  id: MarketplaceID
+  type: MarketplaceItemType
+  name: string
+  description: string
+  files?: Array<string>
+  permissions?: MarketplacePermissions
+  command?: Array<string>
+  urlHost?: string
+  env?: Array<string>
+  headers?: Array<string>
+  spec?: string
+  version?: string
+  entrypoints?: MarketplacePreviewEntrypoints
+  riskSummary?: string
 }
 
 export type SessionMessageLocationSwitched = {
@@ -2506,6 +2566,32 @@ export type PushDevice = {
   time: { created: number; updated: number }
 }
 
+export type MarketplaceItemInfo = {
+  id: MarketplaceID
+  type: MarketplaceItemType
+  name: string
+  description: string
+  version: string
+  source: MarketplaceSource
+  integrity: string
+  publisher?: string
+  homepage?: string
+  permissions?: MarketplacePermissions
+  requirements?: MarketplaceRequirement
+  tags?: Array<string>
+  files?: Array<string>
+}
+
+export type MarketplaceInstall = {
+  id: MarketplaceID
+  version: string
+  type: MarketplaceItemType
+  integrity: string
+  scope: MarketplaceInstallScope
+  installedAt: number
+  source: MarketplaceSource
+}
+
 export type SessionInboxMove = {
   id: SessionMessageID
   sessionID: SessionID
@@ -2753,6 +2839,7 @@ export type ConfigEntry =
           buffer?: ConfigCompactionPercent | number
         }
         skills?: Array<string>
+        marketplace?: { sources?: Array<string> }
         commands?: {
           [x: string]: {
             template: string
@@ -2836,6 +2923,7 @@ export type ConfigEntry =
           machines?: boolean
           home_memory?: boolean
           project_overlay?: boolean
+          project_environment?: boolean
           opencode_api?: boolean
           mcp_resilience?: boolean
           mcp_skills?: boolean
@@ -2843,6 +2931,7 @@ export type ConfigEntry =
           sqlite_fts?: boolean
           google_ai_plan?: boolean
           browser_stream_tunnel?: boolean
+          marketplace?: boolean
           video_generate?: boolean | { model?: string | { providerID: string; model: string; variant?: string } }
           part_rows?: boolean
           image_generate?: boolean | { model?: string | { providerID: string; model: string; variant?: string } }
@@ -3622,6 +3711,55 @@ export type VcsInitNotSupportedError = {
 }
 export const isVcsInitNotSupportedError = (value: unknown): value is VcsInitNotSupportedError =>
   typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "VcsInitNotSupportedError"
+
+export type MarketplaceInvalidItemError = {
+  readonly _tag: "MarketplaceInvalidItemError"
+  readonly id: string
+  readonly message: string
+}
+export const isMarketplaceInvalidItemError = (value: unknown): value is MarketplaceInvalidItemError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "MarketplaceInvalidItemError"
+
+export type MarketplaceItemNotFoundError = {
+  readonly _tag: "MarketplaceItemNotFoundError"
+  readonly id: string
+  readonly version?: string | undefined
+  readonly message: string
+}
+export const isMarketplaceItemNotFoundError = (value: unknown): value is MarketplaceItemNotFoundError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "MarketplaceItemNotFoundError"
+
+export type MarketplaceInstallConflictError = {
+  readonly _tag: "MarketplaceInstallConflictError"
+  readonly id: string
+  readonly installedVersion: string
+  readonly requestedVersion: string
+  readonly message: string
+}
+export const isMarketplaceInstallConflictError = (value: unknown): value is MarketplaceInstallConflictError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "MarketplaceInstallConflictError"
+
+export type MarketplaceIntegrityError = {
+  readonly _tag: "MarketplaceIntegrityError"
+  readonly subject: string
+  readonly expected: string
+  readonly actual: string
+  readonly message: string
+}
+export const isMarketplaceIntegrityError = (value: unknown): value is MarketplaceIntegrityError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "MarketplaceIntegrityError"
+
+export type MarketplaceUnsupportedTypeError = {
+  readonly _tag: "MarketplaceUnsupportedTypeError"
+  readonly type: string
+  readonly message: string
+}
+export const isMarketplaceUnsupportedTypeError = (value: unknown): value is MarketplaceUnsupportedTypeError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "MarketplaceUnsupportedTypeError"
+
+export type MarketplaceSourceError = { readonly _tag: "MarketplaceSourceError"; readonly message: string }
+export const isMarketplaceSourceError = (value: unknown): value is MarketplaceSourceError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "MarketplaceSourceError"
 
 export type ServerInfoOutput = ServerInfo
 
@@ -5357,6 +5495,52 @@ export type ConfigShellsOutput = Array<ConfigShellOption>
 export type ExperimentalConfigUpdateInput = { readonly shell: string | null }
 
 export type ExperimentalConfigUpdateOutput = void
+
+export type ExperimentalMarketplaceSourcesInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+
+export type ExperimentalMarketplaceSourcesOutput = { location: LocationPublicRef; data: Array<MarketplaceSourceInfo> }
+
+export type ExperimentalMarketplaceSearchInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly query?: string | undefined
+  readonly type?: ("mcp" | "skill" | "plugin" | "bundle") | undefined
+}
+
+export type ExperimentalMarketplaceSearchOutput = { location: LocationPublicRef; data: Array<MarketplaceItemInfo> }
+
+export type ExperimentalMarketplaceInstalledInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+
+export type ExperimentalMarketplaceInstalledOutput = { location: LocationPublicRef; data: Array<MarketplaceInstall> }
+
+export type ExperimentalMarketplacePreviewInput = {
+  readonly id: string
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly version?: string | undefined
+  readonly scope?: ("global" | "project") | undefined
+}
+
+export type ExperimentalMarketplacePreviewOutput = { location: LocationPublicRef; data: MarketplacePreview }
+
+export type ExperimentalMarketplaceInstallInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly id: string
+  readonly version?: string | undefined
+  readonly scope: "global" | "project"
+}
+
+export type ExperimentalMarketplaceInstallOutput = { location: LocationPublicRef; data: MarketplaceInstall }
+
+export type ExperimentalMarketplaceRemoveInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly id: string
+  readonly scope: "global" | "project"
+}
+
+export type ExperimentalMarketplaceRemoveOutput = void
 
 /** @deprecated Use `ExperimentalSessionStatsInput`. Removed in the next minor. */
 export type SessionStatsInput = ExperimentalSessionStatsInput

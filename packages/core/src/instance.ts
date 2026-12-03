@@ -29,6 +29,7 @@ import { LocationLifecycle } from "./location-lifecycle.js"
 import { FileAccess } from "./file-access.js"
 import { ModelResolver } from "./model-resolver.js"
 import { Mcp } from "./mcp/index.js"
+import { Marketplace } from "./marketplace.js"
 import { Permission } from "./permission.js"
 import { Plugin } from "./plugin.js"
 import { PluginHooks } from "./plugin/hooks.js"
@@ -98,6 +99,7 @@ const nodes = [
   FileWrite.node,
   Formatter.node,
   Mcp.node,
+  Marketplace.node,
   Permission.node,
   Tool.node,
   ToolOutput.node,
