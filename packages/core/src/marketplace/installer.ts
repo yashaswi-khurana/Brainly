@@ -6,6 +6,7 @@ import type { Git } from "../git.js"
 import type { Location } from "../location.js"
 import type { FSUtil } from "@opencode/util/fs-util"
 import type { Global } from "@opencode/util/global"
+import type { Npm } from "@opencode/util/npm"
 import { Context, Effect, Schema } from "effect"
 import type { Marketplace } from "@opencode/schema/marketplace"
 import type { AbsolutePath } from "../schema.js"
@@ -111,6 +112,13 @@ export interface Preview {
   readonly urlHost?: string
   readonly env?: readonly string[]
   readonly headers?: readonly string[]
+  readonly spec?: string
+  readonly version?: string
+  readonly entrypoints?: {
+    readonly server?: string
+    readonly gui?: string
+    readonly tui?: string
+  }
   readonly riskSummary?: string
 }
 
@@ -120,6 +128,7 @@ export type InstallerEnv =
   | Location.Service
   | Config.Service
   | Git.Service
+  | Npm.Service
   | HttpClient.HttpClient
 
 export interface Installer<R = InstallerEnv> {

@@ -4,6 +4,7 @@ import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { httpClient } from "@opencode/util/effect/app-node-platform"
 import { FSUtil } from "@opencode/util/fs-util"
 import { Global } from "@opencode/util/global"
+import { Npm } from "@opencode/util/npm"
 import { Marketplace as MarketplaceSchema } from "@opencode/schema/marketplace"
 import { Context, Effect, Layer, Ref } from "effect"
 import { HttpClient } from "effect/http"
@@ -67,6 +68,7 @@ export const makeLayer = (registry: MarketplaceInstaller.InstallerMap = Marketpl
       const location = yield* Location.Service
       const fs = yield* FSUtil.Service
       const git = yield* Git.Service
+      const npm = yield* Npm.Service
       const http = yield* HttpClient.HttpClient
       const lock = yield* MarketplaceLock.make()
     const cache = yield* Ref.make(new Map<string, MarketplaceSchema.Index>())
@@ -79,7 +81,7 @@ export const makeLayer = (registry: MarketplaceInstaller.InstallerMap = Marketpl
       effect: Effect.Effect<
         A,
         E,
-        FSUtil.Service | Global.Service | Location.Service | Config.Service | Git.Service | HttpClient.HttpClient
+        FSUtil.Service | Global.Service | Location.Service | Config.Service | Git.Service | Npm.Service | HttpClient.HttpClient
       >,
     ): Effect.Effect<A, E> =>
       effect.pipe(
@@ -88,6 +90,7 @@ export const makeLayer = (registry: MarketplaceInstaller.InstallerMap = Marketpl
         Effect.provideService(Location.Service, location),
         Effect.provideService(Config.Service, config),
         Effect.provideService(Git.Service, git),
+        Effect.provideService(Npm.Service, npm),
         Effect.provideService(HttpClient.HttpClient, http),
       )
 
@@ -204,5 +207,5 @@ export const layer = makeLayer()
 export const node = makeLocationNode({
   service: Service,
   layer,
-  deps: [FSUtil.node, Global.node, Location.node, Config.node, Flag.node, Git.node, httpClient],
+  deps: [FSUtil.node, Global.node, Location.node, Config.node, Flag.node, Git.node, Npm.node, httpClient],
 })

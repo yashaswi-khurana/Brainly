@@ -14,6 +14,7 @@ import { MarketplaceIntegrity } from "@opencode/core/marketplace/integrity"
 import { MarketplaceLock } from "@opencode/core/marketplace/lock"
 import { AbsolutePath } from "@opencode/core/schema"
 import { Global } from "@opencode/util/global"
+import { Npm } from "@opencode/util/npm"
 import { httpClient } from "@opencode/util/effect/app-node-platform"
 import { FSUtil } from "@opencode/util/fs-util"
 import { LayerNode } from "@opencode/util/effect/layer-node"
@@ -62,7 +63,7 @@ function makeEnv(
     ),
     Config.testLayer([configEntry]),
     Flag.testLayer([configEntry]),
-    AppNodeBuilder.build(LayerNode.group([FSUtil.node, Git.node, httpClient])),
+    AppNodeBuilder.build(LayerNode.group([FSUtil.node, Git.node, Npm.node, httpClient])),
   )
   return Marketplace.makeLayer(options?.registry).pipe(Layer.provideMerge(base))
 }
