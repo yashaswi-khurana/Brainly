@@ -67,6 +67,16 @@ export class InstallConflictError extends Schema.TaggedError<InstallConflictErro
   }
 }
 
+export class PolicyDeniedError extends Schema.TaggedError<PolicyDeniedError>()("Marketplace.PolicyDeniedError", {
+  id: Schema.String,
+  action: Schema.String,
+  reason: Schema.String,
+}) {
+  override get message() {
+    return `Marketplace item "${this.id}" denied by policy (${this.action}): ${this.reason}`
+  }
+}
+
 export type MarketplaceError =
   | DisabledError
   | UnsupportedTypeError
@@ -74,6 +84,7 @@ export type MarketplaceError =
   | SourceError
   | InvalidItemError
   | InstallConflictError
+  | PolicyDeniedError
   | MarketplaceIntegrity.MismatchError
 
 export interface InstallInput {
@@ -96,6 +107,11 @@ export interface Preview {
   readonly target: AbsolutePath
   readonly files?: readonly string[]
   readonly permissions?: Marketplace.Permissions
+  readonly command?: readonly string[]
+  readonly urlHost?: string
+  readonly env?: readonly string[]
+  readonly headers?: readonly string[]
+  readonly riskSummary?: string
 }
 
 export type InstallerEnv =
