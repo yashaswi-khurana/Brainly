@@ -28,6 +28,7 @@ import { ProjectFolderMissing } from "./project-folder-missing"
 import { configuredLanguageServers } from "./project-lsp"
 import { SettingsList } from "@/settings/list"
 import { createExtensionLoad, ExtensionLoadFailed } from "@/settings/extension-load"
+import { ProjectMarketplace } from "@/settings/marketplace/marketplace-section"
 import "@/shell/search-list.css"
 import "./project.css"
 
@@ -531,6 +532,8 @@ export const ProjectSettingsExtensions: Component<{
             <ProjectLanguageServers />
           </Tabs.Content>
         </Tabs>
+
+        <ProjectMarketplace directory={directorySDK().directory} />
       </div>
     </>
   )
