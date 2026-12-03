@@ -48,6 +48,7 @@ import type { Vcs } from "@opencode/schema/vcs"
 import type { WebSearch } from "@opencode/schema/websearch"
 import type { UsageLimits } from "@opencode/schema/usage-limits"
 import type { Config } from "@opencode/schema/config"
+import type { Marketplace } from "@opencode/schema/marketplace"
 
 export type ServerInfoOutput = {
   readonly version: string
@@ -3141,6 +3142,88 @@ export interface ExperimentalConfigApi<E = never> {
   readonly update: ExperimentalConfigUpdateOperation<E>
 }
 
+export type ExperimentalMarketplaceSourcesInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+export type ExperimentalMarketplaceSourcesOutput = {
+  readonly location: Location.PublicRef
+  readonly data: ReadonlyArray<Marketplace.SourceInfo>
+}
+export type ExperimentalMarketplaceSourcesOperation<E = never> = (
+  input?: ExperimentalMarketplaceSourcesInput,
+) => Effect.Effect<ExperimentalMarketplaceSourcesOutput, E>
+
+export type ExperimentalMarketplaceSearchInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly query?: string | undefined
+  readonly type?: Marketplace.ItemType | undefined
+}
+export type ExperimentalMarketplaceSearchOutput = {
+  readonly location: Location.PublicRef
+  readonly data: ReadonlyArray<Marketplace.ItemInfo>
+}
+export type ExperimentalMarketplaceSearchOperation<E = never> = (
+  input?: ExperimentalMarketplaceSearchInput,
+) => Effect.Effect<ExperimentalMarketplaceSearchOutput, E>
+
+export type ExperimentalMarketplaceInstalledInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+export type ExperimentalMarketplaceInstalledOutput = {
+  readonly location: Location.PublicRef
+  readonly data: ReadonlyArray<Marketplace.Install>
+}
+export type ExperimentalMarketplaceInstalledOperation<E = never> = (
+  input?: ExperimentalMarketplaceInstalledInput,
+) => Effect.Effect<ExperimentalMarketplaceInstalledOutput, E>
+
+export type ExperimentalMarketplacePreviewInput = {
+  readonly id: Marketplace.ID
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly version?: string | undefined
+  readonly scope?: Marketplace.InstallScope | undefined
+}
+export type ExperimentalMarketplacePreviewOutput = {
+  readonly location: Location.PublicRef
+  readonly data: Marketplace.Preview
+}
+export type ExperimentalMarketplacePreviewOperation<E = never> = (
+  input: ExperimentalMarketplacePreviewInput,
+) => Effect.Effect<ExperimentalMarketplacePreviewOutput, E>
+
+export type ExperimentalMarketplaceInstallInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly id: Marketplace.ID
+  readonly version?: string | undefined
+  readonly scope: Marketplace.InstallScope
+}
+export type ExperimentalMarketplaceInstallOutput = {
+  readonly location: Location.PublicRef
+  readonly data: Marketplace.Install
+}
+export type ExperimentalMarketplaceInstallOperation<E = never> = (
+  input: ExperimentalMarketplaceInstallInput,
+) => Effect.Effect<ExperimentalMarketplaceInstallOutput, E>
+
+export type ExperimentalMarketplaceRemoveInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly id: Marketplace.ID
+  readonly scope: Marketplace.InstallScope
+}
+export type ExperimentalMarketplaceRemoveOutput = void
+export type ExperimentalMarketplaceRemoveOperation<E = never> = (
+  input: ExperimentalMarketplaceRemoveInput,
+) => Effect.Effect<ExperimentalMarketplaceRemoveOutput, E>
+
+export interface ExperimentalMarketplaceApi<E = never> {
+  readonly sources: ExperimentalMarketplaceSourcesOperation<E>
+  readonly search: ExperimentalMarketplaceSearchOperation<E>
+  readonly installed: ExperimentalMarketplaceInstalledOperation<E>
+  readonly preview: ExperimentalMarketplacePreviewOperation<E>
+  readonly install: ExperimentalMarketplaceInstallOperation<E>
+  readonly remove: ExperimentalMarketplaceRemoveOperation<E>
+}
+
 /** @deprecated Use `ExperimentalSessionStatsInput`. Removed in the next minor. */
 export type SessionStatsInput = ExperimentalSessionStatsInput
 
@@ -3389,6 +3472,7 @@ export interface AppApi<E = never> {
     readonly usage: ExperimentalUsageApi<E>
     readonly flag: ExperimentalFlagApi<E>
     readonly config: ExperimentalConfigApi<E>
+    readonly marketplace: ExperimentalMarketplaceApi<E>
   }
   readonly message: MessageApi<E>
   readonly model: ModelApi<E>

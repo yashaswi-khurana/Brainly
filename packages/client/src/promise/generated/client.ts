@@ -374,6 +374,18 @@ import type {
   ConfigShellsOutput,
   ExperimentalConfigUpdateInput,
   ExperimentalConfigUpdateOutput,
+  ExperimentalMarketplaceSourcesInput,
+  ExperimentalMarketplaceSourcesOutput,
+  ExperimentalMarketplaceSearchInput,
+  ExperimentalMarketplaceSearchOutput,
+  ExperimentalMarketplaceInstalledInput,
+  ExperimentalMarketplaceInstalledOutput,
+  ExperimentalMarketplacePreviewInput,
+  ExperimentalMarketplacePreviewOutput,
+  ExperimentalMarketplaceInstallInput,
+  ExperimentalMarketplaceInstallOutput,
+  ExperimentalMarketplaceRemoveInput,
+  ExperimentalMarketplaceRemoveOutput,
 } from "./types.js"
 import { ClientError } from "./client-error.js"
 
@@ -2173,6 +2185,82 @@ export function make(options: ClientOptions) {
               body: { shell: input["shell"] },
               successStatus: 204,
               declaredStatuses: [400, 401, 404],
+              empty: true,
+            },
+            requestOptions,
+          ),
+      },
+      marketplace: {
+        sources: (input?: ExperimentalMarketplaceSourcesInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalMarketplaceSourcesOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/marketplace/sources`,
+              query: { location: input?.["location"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 403, 404, 409, 422, 502],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        search: (input?: ExperimentalMarketplaceSearchInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalMarketplaceSearchOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/marketplace/search`,
+              query: { location: input?.["location"], query: input?.["query"], type: input?.["type"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 403, 404, 409, 422, 502],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        installed: (input?: ExperimentalMarketplaceInstalledInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalMarketplaceInstalledOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/marketplace/installed`,
+              query: { location: input?.["location"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 403, 404, 409, 422, 502],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        preview: (input: ExperimentalMarketplacePreviewInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalMarketplacePreviewOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/marketplace/preview/${encodeURIComponent(input.id)}`,
+              query: { location: input["location"], version: input["version"], scope: input["scope"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 403, 404, 409, 422, 502],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        install: (input: ExperimentalMarketplaceInstallInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalMarketplaceInstallOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/marketplace/install`,
+              query: { location: input["location"] },
+              body: { id: input["id"], version: input["version"], scope: input["scope"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 403, 404, 409, 422, 502],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        remove: (input: ExperimentalMarketplaceRemoveInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalMarketplaceRemoveOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/marketplace/remove`,
+              query: { location: input["location"] },
+              body: { id: input["id"], scope: input["scope"] },
+              successStatus: 204,
+              declaredStatuses: [400, 401, 403, 404, 409, 422, 502],
               empty: true,
             },
             requestOptions,

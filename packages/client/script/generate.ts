@@ -26,6 +26,7 @@ import { InstructionEntry } from "@opencode/schema/instruction-entry"
 import { Integration } from "@opencode/schema/integration"
 import { Job } from "@opencode/schema/job"
 import { Location } from "@opencode/schema/location"
+import { Marketplace } from "@opencode/schema/marketplace"
 import { Mcp } from "@opencode/schema/mcp"
 import { Model } from "@opencode/schema/model"
 import { Money } from "@opencode/schema/money"
@@ -88,6 +89,11 @@ const effectTypeReferences = [
   ...namespaceTypes("Job", "@opencode/schema/job", Job),
   typeReference("Location.PublicRef", "@opencode/schema/location", Location.PublicRef),
   typeReference("Location.PublicInfo", "@opencode/schema/location", Location.PublicInfo),
+  ...namespaceTypes(
+    "Marketplace",
+    "@opencode/schema/marketplace",
+    Object.fromEntries(Object.entries(Marketplace).filter(([name]) => name !== "Item" && name !== "Index")),
+  ),
   ...namespaceTypes("Mcp", "@opencode/schema/mcp", Mcp),
   ...namespaceTypes("Model", "@opencode/schema/model", Model),
   ...namespaceTypes("Money", "@opencode/schema/money", Money),

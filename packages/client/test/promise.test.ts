@@ -74,6 +74,15 @@ test("exposes every standard HTTP API group", () => {
     "usage",
     "flag",
     "config",
+    "marketplace",
+  ])
+  expect(Object.keys(client.experimental.marketplace)).toEqual([
+    "sources",
+    "search",
+    "installed",
+    "preview",
+    "install",
+    "remove",
   ])
   expect(Object.keys(client.experimental.job)).toEqual(["list", "cancel"])
   expect(Object.keys(client.experimental.machine)).toEqual(["list", "add", "remove"])

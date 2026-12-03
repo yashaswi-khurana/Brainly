@@ -396,3 +396,61 @@ export class PushDeviceNotFoundError extends Schema.TaggedError<PushDeviceNotFou
   },
   { httpApiStatus: 404 },
 ) {}
+
+export class MarketplaceItemNotFoundError extends Schema.TaggedError<MarketplaceItemNotFoundError>()(
+  "MarketplaceItemNotFoundError",
+  {
+    id: Schema.String,
+    version: Schema.optional(Schema.String),
+    message: Schema.String,
+  },
+  { httpApiStatus: 404 },
+) {}
+
+export class MarketplaceInstallConflictError extends Schema.TaggedError<MarketplaceInstallConflictError>()(
+  "MarketplaceInstallConflictError",
+  {
+    id: Schema.String,
+    installedVersion: Schema.String,
+    requestedVersion: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 409 },
+) {}
+
+export class MarketplaceSourceError extends Schema.TaggedError<MarketplaceSourceError>()(
+  "MarketplaceSourceError",
+  {
+    message: Schema.String,
+  },
+  { httpApiStatus: 502 },
+) {}
+
+export class MarketplaceIntegrityError extends Schema.TaggedError<MarketplaceIntegrityError>()(
+  "MarketplaceIntegrityError",
+  {
+    subject: Schema.String,
+    expected: Schema.String,
+    actual: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 422 },
+) {}
+
+export class MarketplaceInvalidItemError extends Schema.TaggedError<MarketplaceInvalidItemError>()(
+  "MarketplaceInvalidItemError",
+  {
+    id: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 400 },
+) {}
+
+export class MarketplaceUnsupportedTypeError extends Schema.TaggedError<MarketplaceUnsupportedTypeError>()(
+  "MarketplaceUnsupportedTypeError",
+  {
+    type: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 422 },
+) {}
