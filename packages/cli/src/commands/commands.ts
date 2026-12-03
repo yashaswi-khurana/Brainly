@@ -345,6 +345,96 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
       ],
     }),
+    Spec.make("marketplace", {
+      description: "Search, preview, install, and manage marketplace extensions",
+      commands: [
+        Spec.make("search", {
+          description: "Search configured marketplace sources",
+          globalFlags: ServerFlags,
+          params: {
+            query: Argument.String("query").pipe(Argument.withDescription("Search query"), Argument.optional),
+            type: Flag.Literals("type", ["mcp", "skill", "plugin", "bundle"]).pipe(
+              Flag.withDescription("Filter results by item type"),
+              Flag.optional,
+            ),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Print results as JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("install", {
+          description: "Preview and install a marketplace item",
+          globalFlags: ServerFlags,
+          params: {
+            id: Argument.String("id").pipe(Argument.withDescription("Marketplace item ID")),
+            version: Flag.String("version").pipe(
+              Flag.withDescription("Specific version to install"),
+              Flag.optional,
+            ),
+            global: Flag.Boolean("global").pipe(
+              Flag.withDescription("Install globally instead of into the current project"),
+              Flag.withDefault(false),
+            ),
+            yes: Flag.Boolean("yes").pipe(
+              Flag.withAlias("y"),
+              Flag.withDescription("Skip interactive confirmation"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("remove", {
+          description: "Remove an installed marketplace item",
+          globalFlags: ServerFlags,
+          params: {
+            id: Argument.String("id").pipe(Argument.withDescription("Marketplace item ID")),
+            global: Flag.Boolean("global").pipe(
+              Flag.withDescription("Remove from global scope instead of the current project"),
+              Flag.withDefault(false),
+            ),
+            yes: Flag.Boolean("yes").pipe(
+              Flag.withAlias("y"),
+              Flag.withDescription("Skip interactive confirmation"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("list", {
+          description: "List installed marketplace items",
+          globalFlags: ServerFlags,
+          params: {
+            global: Flag.Boolean("global").pipe(
+              Flag.withDescription("Show only globally installed items"),
+              Flag.withDefault(false),
+            ),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Print results as JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("sources", {
+          description: "List configured marketplace sources",
+          globalFlags: ServerFlags,
+          params: {
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Print sources as JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("source", {
+          description: "Manage marketplace sources",
+          commands: [
+            Spec.make("add", {
+              description: "Add a marketplace source",
+              globalFlags: ServerFlags,
+              params: {
+                target: Argument.String("url|path").pipe(Argument.withDescription("Marketplace index URL or path")),
+              },
+            }),
+            Spec.make("remove", {
+              description: "Remove a marketplace source",
+              globalFlags: ServerFlags,
+              params: {
+                target: Argument.String("url|path").pipe(Argument.withDescription("Marketplace index URL or path")),
+              },
+            }),
+          ],
+        }),
+      ],
+    }),
     Spec.make("environment", {
       description: "Manage the project environment manifest",
       commands: [
