@@ -82,6 +82,17 @@ const Handlers = Runtime.handlers(Commands, {
     update: () => import("./commands/handlers/plugin/update"),
     remove: () => import("./commands/handlers/plugin/remove"),
   },
+  marketplace: {
+    search: () => import("./commands/handlers/marketplace/search"),
+    install: () => import("./commands/handlers/marketplace/install"),
+    remove: () => import("./commands/handlers/marketplace/remove"),
+    list: () => import("./commands/handlers/marketplace/list"),
+    sources: () => import("./commands/handlers/marketplace/sources"),
+    source: {
+      add: () => import("./commands/handlers/marketplace/source-add"),
+      remove: () => import("./commands/handlers/marketplace/source-remove"),
+    },
+  },
   environment: {
     show: () => import("./commands/handlers/environment/show"),
     init: () => import("./commands/handlers/environment/init"),
