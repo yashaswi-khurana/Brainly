@@ -1,0 +1,156 @@
+.marketplace-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.marketplace-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.marketplace-search-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--v2-border-border-base);
+  background: var(--v2-surface-surface-base);
+  color: var(--v2-text-text-strong);
+  font-size: 13px;
+  line-height: var(--line-height-compact, 16px);
+  outline: none;
+}
+
+.marketplace-search-input:focus {
+  border-color: var(--v2-border-border-strong);
+}
+
+.marketplace-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.marketplace-filter-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--v2-border-border-base);
+  background: transparent;
+  color: var(--v2-text-text-base);
+  font-size: 12px;
+  line-height: var(--line-height-compact, 16px);
+  cursor: pointer;
+}
+
+.marketplace-filter-pill[data-selected="true"] {
+  border-color: var(--v2-border-border-strong);
+  background: var(--v2-surface-surface-raised-base);
+  color: var(--v2-text-text-strong);
+}
+
+.marketplace-filter-pill:focus-visible {
+  outline: 2px solid var(--v2-border-border-focus);
+  outline-offset: 2px;
+}
+
+.marketplace-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.marketplace-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.marketplace-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.marketplace-card-name {
+  color: var(--v2-text-text-strong);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium, 500);
+  line-height: var(--line-height-compact, 16px);
+}
+
+.marketplace-card-meta {
+  color: var(--v2-text-text-muted);
+  font-size: 12px;
+  line-height: var(--line-height-compact, 16px);
+}
+
+.marketplace-card-description {
+  color: var(--v2-text-text-base);
+  font-size: 13px;
+  line-height: var(--line-height-base, 20px);
+}
+
+.marketplace-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.marketplace-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.marketplace-preview-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.marketplace-preview-label {
+  color: var(--v2-text-text-muted);
+  font-size: 12px;
+  line-height: var(--line-height-compact, 16px);
+}
+
+.marketplace-preview-values {
+  color: var(--v2-text-text-strong);
+  font-family: var(--v2-font-family-code);
+  font-size: 12px;
+  line-height: var(--line-height-compact, 16px);
+  word-break: break-word;
+}
+
+.marketplace-error-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--v2-border-critical-base);
+  color: var(--v2-text-critical-base);
+  font-size: 12px;
+  line-height: var(--line-height-compact, 16px);
+}
+
+@media (forced-colors: active) {
+  .marketplace-filter-pill {
+    border-color: ButtonText;
+  }
+
+  .marketplace-filter-pill[data-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
