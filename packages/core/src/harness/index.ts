@@ -7,6 +7,7 @@ import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { HarnessBootstrap } from "./bootstrap.js"
 import { HarnessInstructions } from "./instructions.js"
 import { HarnessMaterialize } from "./materialize.js"
+import { HarnessProbe } from "./probe.js"
 import { HarnessPropose } from "./propose.js"
 import { HarnessSignals } from "./signals.js"
 import { HarnessStore } from "./store.js"
@@ -19,6 +20,7 @@ export interface Interface {
   readonly status: HarnessBootstrap.Interface["status"]
   readonly signals: (sessionID: SessionID) => Effect.Effect<ReadonlyArray<HarnessSchema.Signal>>
   readonly propose: HarnessPropose.Interface["propose"]
+  readonly probe: HarnessProbe.Interface["probe"]
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/Harness") {}
@@ -32,6 +34,7 @@ const layer = Layer.effect(
     const bootstrapper = yield* HarnessBootstrap.Service
     const detector = yield* HarnessSignals.Service
     const proposer = yield* HarnessPropose.Service
+    const prober = yield* HarnessProbe.Service
 
     return Service.of({
       store,
@@ -41,6 +44,7 @@ const layer = Layer.effect(
       status: bootstrapper.status,
       signals: detector.signals,
       propose: proposer.propose,
+      probe: prober.probe,
     })
   }),
 )
@@ -55,5 +59,6 @@ export const node = makeLocationNode({
     HarnessBootstrap.node,
     HarnessSignals.node,
     HarnessPropose.node,
+    HarnessProbe.node,
   ],
 })

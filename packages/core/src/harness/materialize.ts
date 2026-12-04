@@ -32,8 +32,13 @@ export interface Result {
   readonly removed: number
 }
 
+export interface MaterializeOptions {
+  readonly revisionID?: string
+  readonly overlayDir?: AbsolutePath
+}
+
 export interface Interface {
-  readonly materialize: () => Effect.Effect<Result>
+  readonly materialize: (options?: MaterializeOptions) => Effect.Effect<Result>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/HarnessMaterialize") {}
@@ -100,23 +105,29 @@ const layer = Layer.effect(
     const store = yield* HarnessStore.Service
     const manifestPath = path.join(store.root, "materialized.json")
 
-    const materialize = Effect.fn("HarnessMaterialize.materialize")(function* () {
-      if (!(yield* flags.enabled("harness")) || location.project.id === Project.ID.global) {
+    const materialize = Effect.fn("HarnessMaterialize.materialize")(function* (options?: MaterializeOptions) {
+      if (!(yield* flags.enabled("harness"))) {
         return { activeRevisionID: undefined, written: 0, removed: 0 }
       }
-      const overlayDir = AbsolutePath.make(path.join(global.config, "project", location.project.id))
-      const active = yield* store.active()
+      if (!options?.overlayDir && location.project.id === Project.ID.global) {
+        return { activeRevisionID: undefined, written: 0, removed: 0 }
+      }
+      const overlayDir =
+        options?.overlayDir ?? AbsolutePath.make(path.join(global.config, "project", location.project.id))
+      const targetRevision =
+        options?.revisionID !== undefined ? yield* store.get(options.revisionID) : yield* store.active()
+      const trackOwned = options?.overlayDir === undefined
 
       return yield* Effect.promise(async () => {
         const desired = new Map<string, Uint8Array>()
-        if (active) {
-          const revDir = store.revisionDir(active.id)
+        if (targetRevision) {
+          const revDir = store.revisionDir(targetRevision.id)
           for (const mapping of mappings) {
             await collectFiles(path.join(revDir, mapping.source), mapping.target, desired)
           }
         }
 
-        const previous = await readManifest(manifestPath)
+        const previous = trackOwned ? await readManifest(manifestPath) : { files: [] as readonly string[] }
         let removed = 0
         for (const rel of previous.files) {
           if (desired.has(rel)) continue
@@ -139,24 +150,26 @@ const layer = Layer.effect(
           written += 1
         }
 
-        const nextFiles = [...desired.keys()].toSorted()
-        if (nextFiles.length === 0 && !active) {
-          await fsPromises.rm(manifestPath, { force: true })
-        } else {
-          await HarnessStore.writeAtomic(
-            manifestPath,
-            JSON.stringify(
-              encodeManifest({
-                ...(active ? { revisionID: active.id } : {}),
-                files: nextFiles,
-              }),
-              null,
-              2,
-            ) + "\n",
-          )
+        if (trackOwned) {
+          const nextFiles = [...desired.keys()].toSorted()
+          if (nextFiles.length === 0 && !targetRevision) {
+            await fsPromises.rm(manifestPath, { force: true })
+          } else {
+            await HarnessStore.writeAtomic(
+              manifestPath,
+              JSON.stringify(
+                encodeManifest({
+                  ...(targetRevision ? { revisionID: targetRevision.id } : {}),
+                  files: nextFiles,
+                }),
+                null,
+                2,
+              ) + "\n",
+            )
+          }
         }
 
-        return { activeRevisionID: active?.id, written, removed }
+        return { activeRevisionID: targetRevision?.id, written, removed }
       })
     })
 

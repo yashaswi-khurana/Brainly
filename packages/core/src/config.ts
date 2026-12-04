@@ -83,6 +83,8 @@ export const Options = Schema.Struct({
   claude: Schema.optional(Schema.Boolean),
   file: Schema.optional(Schema.String),
   content: Schema.optional(Schema.String),
+  // Internal override for isolated probe overlays; false disables overlay discovery.
+  overlay: Schema.optional(Schema.Union([Schema.Boolean, Schema.String])),
 })
 export type Options = typeof Options.Type
 
@@ -407,10 +409,11 @@ export const layer = (options?: Options) =>
         const above = [...content, ...managedSettings]
         // Config can't read the Flag service, which reads Config, so it resolves project_overlay from everything but
         // the overlay itself.
-        const overlay = FlagResolve.resolve({ entries: [...below, ...above], channel: app.channel, overrides })
-          .project_overlay.enabled
-          ? yield* ConfigDiscovery.overlay(options)
-          : undefined
+        const overlay =
+          typeof options?.overlay === "string" ||
+          FlagResolve.resolve({ entries: [...below, ...above], channel: app.channel, overrides }).project_overlay.enabled
+            ? yield* ConfigDiscovery.overlay(options)
+            : undefined
         const effective = overlay ? { ...sources, project: [...sources.project, overlay] } : sources
         return {
           integrationResults: new Map(integrated.map((result) => [result.document.integrationID, result])),

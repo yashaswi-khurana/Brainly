@@ -24,6 +24,7 @@ import { Form } from "./form.js"
 import { Harness } from "./harness/index.js"
 import { HarnessBootstrap } from "./harness/bootstrap.js"
 import { HarnessMaterialize } from "./harness/materialize.js"
+import { HarnessProbe } from "./harness/probe.js"
 import { HarnessPropose } from "./harness/propose.js"
 import { HarnessSignals } from "./harness/signals.js"
 import { HarnessStore } from "./harness/store.js"
@@ -111,6 +112,7 @@ const nodes = [
   HarnessBootstrap.node,
   HarnessSignals.node,
   HarnessPropose.node,
+  HarnessProbe.node,
   Harness.node,
   Permission.node,
   Tool.node,
