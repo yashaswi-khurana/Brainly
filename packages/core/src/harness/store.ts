@@ -26,10 +26,17 @@ const ActiveFile = Schema.Struct({
 })
 type ActiveFile = typeof ActiveFile.Type
 
+const ModeFile = Schema.Struct({
+  mode: Harness.Mode,
+  updatedAt: NonNegativeInt,
+})
+
 const decodeIndex = Schema.decodeUnknownSync(IndexFile)
 const encodeIndex = Schema.encodeSync(IndexFile)
 const decodeActive = Schema.decodeUnknownSync(ActiveFile)
 const encodeActive = Schema.encodeSync(ActiveFile)
+const decodeMode = Schema.decodeUnknownSync(ModeFile)
+const encodeMode = Schema.encodeSync(ModeFile)
 const decodeRevision = Schema.decodeUnknownSync(Harness.Revision)
 
 export class DisabledError extends Schema.TaggedError<DisabledError>()("HarnessStore.DisabledError", {}) {
@@ -84,6 +91,8 @@ export interface Interface {
   readonly deactivate: () => Effect.Effect<void, DisabledError>
   readonly adopt: (id: string, input: AdoptInput) => Effect.Effect<Harness.Revision, DisabledError | NotFoundError>
   readonly remove: (id: string) => Effect.Effect<void, DisabledError>
+  readonly readModeOverride: () => Effect.Effect<Harness.Mode | undefined>
+  readonly writeModeOverride: (mode: Harness.Mode) => Effect.Effect<void, DisabledError>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/HarnessStore") {}
@@ -124,6 +133,7 @@ const layer = Layer.effect(
     const root = AbsolutePath.make(path.join(global.config, "project", location.project.id, "harness"))
     const indexPath = path.join(root, "index.json")
     const activePath = path.join(root, "active.json")
+    const modePath = path.join(root, "mode.json")
     const revisionDir = (id: string) => AbsolutePath.make(path.join(root, "revisions", id))
 
     const requireEnabled = Effect.fnUntraced(function* () {
@@ -265,6 +275,20 @@ const layer = Layer.effect(
       yield* Effect.promise(() => fsPromises.rm(revisionDir(id), { recursive: true, force: true }))
     })
 
+    const readModeOverride = Effect.fn("HarnessStore.readModeOverride")(function* () {
+      if (!(yield* flags.enabled("harness"))) return undefined
+      const raw = yield* Effect.promise(() => readJsonOptional(modePath))
+      if (raw === undefined) return undefined
+      return decodeMode(raw).mode
+    })
+
+    const writeModeOverride = Effect.fn("HarnessStore.writeModeOverride")(function* (mode: Harness.Mode) {
+      yield* requireEnabled()
+      yield* Effect.promise(() =>
+        writeAtomic(modePath, JSON.stringify(encodeMode({ mode, updatedAt: Date.now() }), null, 2) + "\n"),
+      )
+    })
+
     return Service.of({
       root,
       revisionDir,
@@ -277,6 +301,8 @@ const layer = Layer.effect(
       deactivate,
       adopt,
       remove,
+      readModeOverride,
+      writeModeOverride,
     })
   }),
 )

@@ -435,6 +435,67 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
       ],
     }),
+    Spec.make("harness", {
+      description: "Inspect and manage the experimental agent harness",
+      commands: [
+        Spec.make("status", {
+          description: "Show harness bootstrap status",
+          globalFlags: ServerFlags,
+        }),
+        Spec.make("revisions", {
+          description: "List retained harness revisions",
+          globalFlags: ServerFlags,
+        }),
+        Spec.make("show", {
+          description: "Show details for a harness revision",
+          globalFlags: ServerFlags,
+          params: {
+            id: Argument.String("id").pipe(Argument.withDescription("Harness revision ID")),
+          },
+        }),
+        Spec.make("diff", {
+          description: "Show a unified diff between two harness revisions",
+          globalFlags: ServerFlags,
+          params: {
+            from: Argument.String("from").pipe(Argument.withDescription("Base harness revision ID")),
+            to: Argument.String("to").pipe(Argument.withDescription("Target harness revision ID")),
+          },
+        }),
+        Spec.make("rollback", {
+          description: "Activate and materialize a retained harness revision",
+          globalFlags: ServerFlags,
+          params: {
+            id: Argument.String("id").pipe(Argument.withDescription("Retained harness revision ID")),
+            yes: Flag.Boolean("yes").pipe(
+              Flag.withAlias("y"),
+              Flag.withDescription("Skip confirmation prompt"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("mode", {
+          description: "Get or set the harness optimization mode",
+          globalFlags: ServerFlags,
+          params: {
+            mode: Argument.Literals("mode", ["off", "suggest", "probe"]).pipe(
+              Argument.withDescription("Harness mode (off, suggest, or probe)"),
+              Argument.optional,
+            ),
+          },
+        }),
+        Spec.make("run", {
+          description: "Propose (and probe in probe mode) a candidate harness revision without adopting",
+          globalFlags: ServerFlags,
+          params: {
+            session: Flag.String("session").pipe(
+              Flag.withAlias("s"),
+              Flag.withDescription("Session ID to inspect for harness signals"),
+              Flag.optional,
+            ),
+          },
+        }),
+      ],
+    }),
     Spec.make("environment", {
       description: "Manage the project environment manifest",
       commands: [
