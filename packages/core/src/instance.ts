@@ -21,8 +21,10 @@ import { Generate } from "./generate.js"
 import { Voice } from "./voice.js"
 import { UsageLimits } from "./usage-limits.js"
 import { Form } from "./form.js"
+import { Harness } from "./harness/index.js"
 import { HarnessBootstrap } from "./harness/bootstrap.js"
 import { HarnessMaterialize } from "./harness/materialize.js"
+import { HarnessSignals } from "./harness/signals.js"
 import { HarnessStore } from "./harness/store.js"
 import { Image } from "./image.js"
 import { LocationWatcher } from "./filesystem/location-watcher.js"
@@ -106,6 +108,8 @@ const nodes = [
   HarnessStore.node,
   HarnessMaterialize.node,
   HarnessBootstrap.node,
+  HarnessSignals.node,
+  Harness.node,
   Permission.node,
   Tool.node,
   ToolOutput.node,

@@ -22,6 +22,7 @@ import { ConfigToolOutput } from "./config/tool-output.js"
 import { ConfigWatcher } from "./config/watcher.js"
 import { ConfigWarming } from "./config/warming.js"
 import { ConfigWorktree } from "./config/worktree.js"
+import { Harness } from "./harness.js"
 
 export class Info extends Schema.Class<Info>("Config.Info")({
   $schema: optional(Schema.String).annotate({
@@ -127,6 +128,9 @@ export class Info extends Schema.Class<Info>("Config.Info")({
     description: "Keep recently active sessions warm with transient model requests (default: false)",
   }),
   providers: Schema.Record(Schema.String, ConfigProvider.Info).pipe(optional),
+  harness: Harness.Config.pipe(optional).annotate({
+    description: "Harness optimization mode, budgets, and domain configuration",
+  }),
   experimental: ConfigExperimental.Info.pipe(optional),
 }) {}
 

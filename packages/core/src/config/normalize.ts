@@ -237,6 +237,7 @@ export function normalize(input: unknown): Result {
     marketplace: Info.fields.marketplace,
     worktree: Info.fields.worktree,
     warming: Info.fields.warming,
+    harness: Info.fields.harness,
   }
   Object.entries(nativeAtomic).forEach(([key, schema]) => {
     if (!own(input, key)) return
