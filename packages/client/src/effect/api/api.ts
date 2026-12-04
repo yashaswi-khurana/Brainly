@@ -3191,9 +3191,228 @@ export type ExperimentalServerHarnessBootstrapOperation<E = never> = (
   input?: ExperimentalServerHarnessBootstrapInput,
 ) => Effect.Effect<ExperimentalServerHarnessBootstrapOutput, E>
 
+export type ExperimentalServerHarnessRevisionsInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+export type ExperimentalServerHarnessRevisionsOutput = {
+  readonly location: Location.PublicRef
+  readonly data: {
+    readonly active?: string | undefined
+    readonly revisions: ReadonlyArray<{
+      readonly id: string
+      readonly parent?: string | undefined
+      readonly createdAt: number
+      readonly adopted: boolean
+      readonly why?: string | undefined
+      readonly evidence?:
+        | {
+            readonly diffLines: number
+            readonly testsPassed?: number | undefined
+            readonly testsFailed?: number | undefined
+            readonly toolErrors?: number | undefined
+            readonly steps?: number | undefined
+            readonly tokens?: number | undefined
+            readonly durationMs?: number | undefined
+          }
+        | undefined
+      readonly components: {
+        readonly system_prompt?: number | undefined
+        readonly guardrails?: number | undefined
+        readonly memory?: number | undefined
+        readonly tool_guidance?: number | undefined
+        readonly skills?: number | undefined
+        readonly sub_agents?: number | undefined
+        readonly scripts?: number | undefined
+        readonly plugins?: number | undefined
+      }
+    }>
+    readonly texts?: { readonly [x: string]: { readonly [x: string]: string } } | undefined
+  }
+}
+export type ExperimentalServerHarnessRevisionsOperation<E = never> = (
+  input?: ExperimentalServerHarnessRevisionsInput,
+) => Effect.Effect<ExperimentalServerHarnessRevisionsOutput, E>
+
+export type ExperimentalServerHarnessRollbackInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly id: string
+  readonly reason?: string | undefined
+}
+export type ExperimentalServerHarnessRollbackOutput = {
+  readonly location: Location.PublicRef
+  readonly data: {
+    readonly revision: {
+      readonly id: string
+      readonly parent?: string | undefined
+      readonly createdAt: number
+      readonly adopted: boolean
+      readonly why?: string | undefined
+      readonly evidence?:
+        | {
+            readonly diffLines: number
+            readonly testsPassed?: number | undefined
+            readonly testsFailed?: number | undefined
+            readonly toolErrors?: number | undefined
+            readonly steps?: number | undefined
+            readonly tokens?: number | undefined
+            readonly durationMs?: number | undefined
+          }
+        | undefined
+      readonly components: {
+        readonly system_prompt?: number | undefined
+        readonly guardrails?: number | undefined
+        readonly memory?: number | undefined
+        readonly tool_guidance?: number | undefined
+        readonly skills?: number | undefined
+        readonly sub_agents?: number | undefined
+        readonly scripts?: number | undefined
+        readonly plugins?: number | undefined
+      }
+    }
+    readonly previousRevisionID?: string | undefined
+  }
+}
+export type ExperimentalServerHarnessRollbackOperation<E = never> = (
+  input: ExperimentalServerHarnessRollbackInput,
+) => Effect.Effect<ExperimentalServerHarnessRollbackOutput, E>
+
+export type ExperimentalServerHarnessModeGetInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+export type ExperimentalServerHarnessModeGetOutput = {
+  readonly location: Location.PublicRef
+  readonly data: {
+    readonly mode: "off" | "suggest" | "probe"
+    readonly budgets: { readonly maxProbes: number; readonly maxTokens: number; readonly maxDurationMs: number }
+  }
+}
+export type ExperimentalServerHarnessModeGetOperation<E = never> = (
+  input?: ExperimentalServerHarnessModeGetInput,
+) => Effect.Effect<ExperimentalServerHarnessModeGetOutput, E>
+
+export type ExperimentalServerHarnessModeSetInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly mode: "off" | "suggest" | "probe"
+}
+export type ExperimentalServerHarnessModeSetOutput = {
+  readonly location: Location.PublicRef
+  readonly data: {
+    readonly mode: "off" | "suggest" | "probe"
+    readonly budgets: { readonly maxProbes: number; readonly maxTokens: number; readonly maxDurationMs: number }
+  }
+}
+export type ExperimentalServerHarnessModeSetOperation<E = never> = (
+  input: ExperimentalServerHarnessModeSetInput,
+) => Effect.Effect<ExperimentalServerHarnessModeSetOutput, E>
+
+export type ExperimentalServerHarnessImproveInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly signal?:
+    | (
+        | {
+            readonly type: "correction"
+            readonly sessionID: string
+            readonly messageID?: string | undefined
+            readonly count: number
+          }
+        | {
+            readonly type: "tool_failure"
+            readonly sessionID: string
+            readonly toolID: string
+            readonly callID?: string | undefined
+            readonly count: number
+          }
+        | {
+            readonly type: "command_failure"
+            readonly sessionID: string
+            readonly commandID: string
+            readonly exitCode: number
+            readonly count: number
+          }
+        | {
+            readonly type: "churn"
+            readonly sessionID: string
+            readonly fileID?: string | undefined
+            readonly edits: number
+            readonly steps: number
+          }
+        | {
+            readonly type: "budget"
+            readonly sessionID: string
+            readonly tokens?: number | undefined
+            readonly durationMs?: number | undefined
+            readonly probes?: number | undefined
+          }
+      )
+    | undefined
+  readonly sessionID?: string | undefined
+}
+export type ExperimentalServerHarnessImproveOutput = {
+  readonly location: Location.PublicRef
+  readonly data: {
+    readonly revision: {
+      readonly id: string
+      readonly parent?: string | undefined
+      readonly createdAt: number
+      readonly adopted: boolean
+      readonly why?: string | undefined
+      readonly evidence?:
+        | {
+            readonly diffLines: number
+            readonly testsPassed?: number | undefined
+            readonly testsFailed?: number | undefined
+            readonly toolErrors?: number | undefined
+            readonly steps?: number | undefined
+            readonly tokens?: number | undefined
+            readonly durationMs?: number | undefined
+          }
+        | undefined
+      readonly components: {
+        readonly system_prompt?: number | undefined
+        readonly guardrails?: number | undefined
+        readonly memory?: number | undefined
+        readonly tool_guidance?: number | undefined
+        readonly skills?: number | undefined
+        readonly sub_agents?: number | undefined
+        readonly scripts?: number | undefined
+        readonly plugins?: number | undefined
+      }
+    }
+    readonly changedComponents: ReadonlyArray<
+      "system_prompt" | "guardrails" | "memory" | "tool_guidance" | "skills" | "sub_agents" | "scripts" | "plugins"
+    >
+    readonly diff: string
+    readonly adopted: false
+    readonly probed: boolean
+    readonly evidence?:
+      | {
+          readonly diffLines: number
+          readonly testsPassed?: number | undefined
+          readonly testsFailed?: number | undefined
+          readonly toolErrors?: number | undefined
+          readonly steps?: number | undefined
+          readonly tokens?: number | undefined
+          readonly durationMs?: number | undefined
+        }
+      | undefined
+    readonly tokens: number
+    readonly durationMs: number
+  }
+}
+export type ExperimentalServerHarnessImproveOperation<E = never> = (
+  input?: ExperimentalServerHarnessImproveInput,
+) => Effect.Effect<ExperimentalServerHarnessImproveOutput, E>
+
 export interface ExperimentalServerHarnessApi<E = never> {
   readonly status: ExperimentalServerHarnessStatusOperation<E>
   readonly bootstrap: ExperimentalServerHarnessBootstrapOperation<E>
+  readonly revisions: ExperimentalServerHarnessRevisionsOperation<E>
+  readonly rollback: ExperimentalServerHarnessRollbackOperation<E>
+  readonly mode: {
+    readonly get: ExperimentalServerHarnessModeGetOperation<E>
+    readonly set: ExperimentalServerHarnessModeSetOperation<E>
+  }
+  readonly improve: ExperimentalServerHarnessImproveOperation<E>
 }
 
 export type ExperimentalMarketplaceSourcesInput = {

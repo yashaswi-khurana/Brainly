@@ -432,9 +432,34 @@ export type ConfigModelReasoning =
   | { supported: false }
   | { supported: true; toggle?: boolean; effort?: Array<string>; budget?: { min?: number; max?: number } }
 
+export type HarnessMode = "off" | "suggest" | "probe"
+
 export type ConfigShellOption = { path: string; name: string; acceptable: boolean }
 
 export type HarnessBootstrapStatus = "uninitialized" | "running" | "awaiting_approval" | "verified" | "failed"
+
+export type HarnessComponentVersions = {
+  system_prompt?: number
+  guardrails?: number
+  memory?: number
+  tool_guidance?: number
+  skills?: number
+  sub_agents?: number
+  scripts?: number
+  plugins?: number
+}
+
+export type HarnessBudgets = { maxProbes: number; maxTokens: number; maxDurationMs: number }
+
+export type HarnessComponent =
+  | "system_prompt"
+  | "guardrails"
+  | "memory"
+  | "tool_guidance"
+  | "skills"
+  | "sub_agents"
+  | "scripts"
+  | "plugins"
 
 export type MarketplaceBundledSource = { type: "bundled" }
 
@@ -1183,6 +1208,26 @@ export type ConfigModelCapabilities = {
   temperature?: boolean
   reasoning?: ConfigModelReasoning
 }
+
+export type HarnessRevision = {
+  id: string
+  parent?: string
+  createdAt: number
+  adopted: boolean
+  why?: string
+  evidence?: {
+    diffLines: number
+    testsPassed?: number
+    testsFailed?: number
+    toolErrors?: number
+    steps?: number
+    tokens?: number
+    durationMs?: number
+  }
+  components: HarnessComponentVersions
+}
+
+export type HarnessModeResponse = { mode: HarnessMode; budgets: HarnessBudgets }
 
 export type MarketplaceSourceInfo =
   | MarketplaceBundledSource
@@ -2568,6 +2613,33 @@ export type PushDevice = {
   time: { created: number; updated: number }
 }
 
+export type HarnessRevisionsResponse = {
+  active?: string | null
+  revisions: Array<HarnessRevision>
+  texts?: { [x: string]: { [x: string]: string } } | null
+}
+
+export type HarnessRollbackResponse = { revision: HarnessRevision; previousRevisionID?: string | null }
+
+export type HarnessImproveResponse = {
+  revision: HarnessRevision
+  changedComponents: Array<HarnessComponent>
+  diff: string
+  adopted: false
+  probed: boolean
+  evidence?: {
+    diffLines: number
+    testsPassed?: number
+    testsFailed?: number
+    toolErrors?: number
+    steps?: number
+    tokens?: number
+    durationMs?: number
+  } | null
+  tokens: number
+  durationMs: number
+}
+
 export type MarketplaceItemInfo = {
   id: MarketplaceID
   type: MarketplaceItemType
@@ -2911,6 +2983,11 @@ export type ConfigEntry =
             }
           }
         }
+        harness?: {
+          mode: HarnessMode
+          budgets: { maxProbes: number; maxTokens: number; maxDurationMs: number }
+          domains?: Array<string>
+        }
         experimental?: {
           portable_shell_scanner?: boolean
           codemode_vm?: boolean
@@ -2935,6 +3012,7 @@ export type ConfigEntry =
           browser_stream_tunnel?: boolean
           marketplace?: boolean
           harness?: boolean
+          harness_probe?: boolean
           video_generate?: boolean | { model?: string | { providerID: string; model: string; variant?: string } }
           part_rows?: boolean
           image_generate?: boolean | { model?: string | { providerID: string; model: string; variant?: string } }
@@ -3714,6 +3792,14 @@ export type VcsInitNotSupportedError = {
 }
 export const isVcsInitNotSupportedError = (value: unknown): value is VcsInitNotSupportedError =>
   typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "VcsInitNotSupportedError"
+
+export type HarnessRevisionNotFoundError = {
+  readonly _tag: "HarnessRevisionNotFoundError"
+  readonly revisionID: string
+  readonly message: string
+}
+export const isHarnessRevisionNotFoundError = (value: unknown): value is HarnessRevisionNotFoundError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "HarnessRevisionNotFoundError"
 
 export type MarketplaceInvalidItemError = {
   readonly _tag: "MarketplaceInvalidItemError"
@@ -5529,6 +5615,79 @@ export type ExperimentalServerHarnessBootstrapOutput = {
     error?: string
   }
 }
+
+export type ExperimentalServerHarnessRevisionsInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+
+export type ExperimentalServerHarnessRevisionsOutput = { location: LocationPublicRef; data: HarnessRevisionsResponse }
+
+export type ExperimentalServerHarnessRollbackInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly id: string
+  readonly reason?: string | undefined
+}
+
+export type ExperimentalServerHarnessRollbackOutput = { location: LocationPublicRef; data: HarnessRollbackResponse }
+
+export type ExperimentalServerHarnessModeGetInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+
+export type ExperimentalServerHarnessModeGetOutput = { location: LocationPublicRef; data: HarnessModeResponse }
+
+export type ExperimentalServerHarnessModeSetInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly mode: "off" | "suggest" | "probe"
+}
+
+export type ExperimentalServerHarnessModeSetOutput = { location: LocationPublicRef; data: HarnessModeResponse }
+
+export type ExperimentalServerHarnessImproveInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly signal?:
+    | (
+        | {
+            readonly type: "correction"
+            readonly sessionID: string
+            readonly messageID?: string
+            readonly count: number
+          }
+        | {
+            readonly type: "tool_failure"
+            readonly sessionID: string
+            readonly toolID: string
+            readonly callID?: string
+            readonly count: number
+          }
+        | {
+            readonly type: "command_failure"
+            readonly sessionID: string
+            readonly commandID: string
+            readonly exitCode: number
+            readonly count: number
+          }
+        | {
+            readonly type: "churn"
+            readonly sessionID: string
+            readonly fileID?: string
+            readonly edits: number
+            readonly steps: number
+          }
+        | {
+            readonly type: "budget"
+            readonly sessionID: string
+            readonly tokens?: number
+            readonly durationMs?: number
+            readonly probes?: number
+          }
+      )
+    | null
+    | undefined
+  readonly sessionID?: string | null | undefined
+}
+
+export type ExperimentalServerHarnessImproveOutput = { location: LocationPublicRef; data: HarnessImproveResponse }
 
 export type ExperimentalMarketplaceSourcesInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined

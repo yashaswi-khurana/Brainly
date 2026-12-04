@@ -93,6 +93,15 @@ const Handlers = Runtime.handlers(Commands, {
       remove: () => import("./commands/handlers/marketplace/source-remove"),
     },
   },
+  harness: {
+    status: () => import("./commands/handlers/harness/status"),
+    revisions: () => import("./commands/handlers/harness/revisions"),
+    show: () => import("./commands/handlers/harness/show"),
+    diff: () => import("./commands/handlers/harness/diff"),
+    rollback: () => import("./commands/handlers/harness/rollback"),
+    mode: () => import("./commands/handlers/harness/mode"),
+    run: () => import("./commands/handlers/harness/run"),
+  },
   environment: {
     show: () => import("./commands/handlers/environment/show"),
     init: () => import("./commands/handlers/environment/init"),

@@ -93,7 +93,7 @@ export const ComponentVersions = Schema.Struct({
 })
 export type ComponentVersions = typeof ComponentVersions.Type
 
-const RevisionBase = Schema.Struct({
+export const RevisionBase = Schema.Struct({
   id: Schema.NonEmptyString.annotate({
     description: "Unique identifier for this harness revision.",
   }),

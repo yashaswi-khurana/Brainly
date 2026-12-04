@@ -374,6 +374,16 @@ import type {
   ExperimentalServerHarnessStatusOutput,
   ExperimentalServerHarnessBootstrapInput,
   ExperimentalServerHarnessBootstrapOutput,
+  ExperimentalServerHarnessRevisionsInput,
+  ExperimentalServerHarnessRevisionsOutput,
+  ExperimentalServerHarnessRollbackInput,
+  ExperimentalServerHarnessRollbackOutput,
+  ExperimentalServerHarnessModeGetInput,
+  ExperimentalServerHarnessModeGetOutput,
+  ExperimentalServerHarnessModeSetInput,
+  ExperimentalServerHarnessModeSetOutput,
+  ExperimentalServerHarnessImproveInput,
+  ExperimentalServerHarnessImproveOutput,
   ExperimentalMarketplaceSourcesInput,
   ExperimentalMarketplaceSourcesOutput,
   ExperimentalMarketplaceSearchInput,
@@ -2324,9 +2334,51 @@ const EndpointExperimentalServerHarnessBootstrap =
       ),
     )
 
+const EndpointExperimentalServerHarnessRevisions =
+  (raw: RawClient["server.harness"]) => (input?: ExperimentalServerHarnessRevisionsInput) =>
+    preserveEffect<ExperimentalServerHarnessRevisionsOutput>()(
+      raw["harness.revisions"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalServerHarnessRollback =
+  (raw: RawClient["server.harness"]) => (input: ExperimentalServerHarnessRollbackInput) =>
+    preserveEffect<ExperimentalServerHarnessRollbackOutput>()(
+      raw["harness.rollback"]({
+        query: { location: input["location"] },
+        payload: { id: input["id"], reason: input["reason"] },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalServerHarnessModeGet =
+  (raw: RawClient["server.harness"]) => (input?: ExperimentalServerHarnessModeGetInput) =>
+    preserveEffect<ExperimentalServerHarnessModeGetOutput>()(
+      raw["harness.mode.get"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalServerHarnessModeSet =
+  (raw: RawClient["server.harness"]) => (input: ExperimentalServerHarnessModeSetInput) =>
+    preserveEffect<ExperimentalServerHarnessModeSetOutput>()(
+      raw["harness.mode.set"]({ query: { location: input["location"] }, payload: { mode: input["mode"] } }).pipe(
+        Effect.mapError(mapClientError),
+      ),
+    )
+
+const EndpointExperimentalServerHarnessImprove =
+  (raw: RawClient["server.harness"]) => (input?: ExperimentalServerHarnessImproveInput) =>
+    preserveEffect<ExperimentalServerHarnessImproveOutput>()(
+      raw["harness.improve"]({
+        query: { location: input?.["location"] },
+        payload: { signal: input?.["signal"], sessionID: input?.["sessionID"] },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
 const adaptGroupExperimentalServerHarness = (raw: RawClient["server.harness"]) => ({
   status: EndpointExperimentalServerHarnessStatus(raw),
   bootstrap: EndpointExperimentalServerHarnessBootstrap(raw),
+  revisions: EndpointExperimentalServerHarnessRevisions(raw),
+  rollback: EndpointExperimentalServerHarnessRollback(raw),
+  mode: { get: EndpointExperimentalServerHarnessModeGet(raw), set: EndpointExperimentalServerHarnessModeSet(raw) },
+  improve: EndpointExperimentalServerHarnessImprove(raw),
 })
 
 const EndpointExperimentalMarketplaceSources =

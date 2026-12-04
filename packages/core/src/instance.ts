@@ -23,6 +23,8 @@ import { UsageLimits } from "./usage-limits.js"
 import { Form } from "./form.js"
 import { Harness } from "./harness/index.js"
 import { HarnessBootstrap } from "./harness/bootstrap.js"
+import { HarnessCompose } from "./harness/compose.js"
+import { HarnessExperience } from "./harness/experience.js"
 import { HarnessMaterialize } from "./harness/materialize.js"
 import { HarnessProbe } from "./harness/probe.js"
 import { HarnessPropose } from "./harness/propose.js"
@@ -108,11 +110,13 @@ const nodes = [
   Mcp.node,
   Marketplace.node,
   HarnessStore.node,
+  HarnessExperience.node,
   HarnessMaterialize.node,
   HarnessBootstrap.node,
   HarnessSignals.node,
   HarnessPropose.node,
   HarnessProbe.node,
+  HarnessCompose.node,
   Harness.node,
   Permission.node,
   Tool.node,

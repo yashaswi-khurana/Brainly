@@ -203,7 +203,7 @@ const layer = Layer.effect(
 
       const entries = yield* config.entries()
       const harnessConfig = Config.latest(entries, "harness")
-      const mode = harnessConfig?.mode ?? "off"
+      const mode = (yield* store.readModeOverride()) ?? harnessConfig?.mode ?? "off"
       if (mode !== "probe") {
         return yield* new ModeDisallowedError({ mode })
       }

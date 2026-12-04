@@ -378,6 +378,16 @@ import type {
   ExperimentalServerHarnessStatusOutput,
   ExperimentalServerHarnessBootstrapInput,
   ExperimentalServerHarnessBootstrapOutput,
+  ExperimentalServerHarnessRevisionsInput,
+  ExperimentalServerHarnessRevisionsOutput,
+  ExperimentalServerHarnessRollbackInput,
+  ExperimentalServerHarnessRollbackOutput,
+  ExperimentalServerHarnessModeGetInput,
+  ExperimentalServerHarnessModeGetOutput,
+  ExperimentalServerHarnessModeSetInput,
+  ExperimentalServerHarnessModeSetOutput,
+  ExperimentalServerHarnessImproveInput,
+  ExperimentalServerHarnessImproveOutput,
   ExperimentalMarketplaceSourcesInput,
   ExperimentalMarketplaceSourcesOutput,
   ExperimentalMarketplaceSearchInput,
@@ -2214,6 +2224,71 @@ export function make(options: ClientOptions) {
               path: `/api/experimental/harness/bootstrap`,
               query: { location: input?.["location"] },
               body: { force: input?.["force"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 403, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        revisions: (input?: ExperimentalServerHarnessRevisionsInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerHarnessRevisionsOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/harness/revisions`,
+              query: { location: input?.["location"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        rollback: (input: ExperimentalServerHarnessRollbackInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerHarnessRollbackOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/harness/rollback`,
+              query: { location: input["location"] },
+              body: { id: input["id"], reason: input["reason"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 403, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        mode: {
+          get: (input?: ExperimentalServerHarnessModeGetInput, requestOptions?: RequestOptions) =>
+            request<ExperimentalServerHarnessModeGetOutput>(
+              {
+                method: "GET",
+                path: `/api/experimental/harness/mode`,
+                query: { location: input?.["location"] },
+                successStatus: 200,
+                declaredStatuses: [400, 401, 404],
+                empty: false,
+              },
+              requestOptions,
+            ),
+          set: (input: ExperimentalServerHarnessModeSetInput, requestOptions?: RequestOptions) =>
+            request<ExperimentalServerHarnessModeSetOutput>(
+              {
+                method: "POST",
+                path: `/api/experimental/harness/mode`,
+                query: { location: input["location"] },
+                body: { mode: input["mode"] },
+                successStatus: 200,
+                declaredStatuses: [400, 401, 403, 404],
+                empty: false,
+              },
+              requestOptions,
+            ),
+        },
+        improve: (input?: ExperimentalServerHarnessImproveInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerHarnessImproveOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/harness/improve`,
+              query: { location: input?.["location"] },
+              body: { signal: input?.["signal"], sessionID: input?.["sessionID"] },
               successStatus: 200,
               declaredStatuses: [400, 401, 403, 404],
               empty: false,
