@@ -62,6 +62,11 @@ export const overlay = Effect.fn("ConfigDiscovery.overlay")(function* (options?:
   const fs = yield* FSUtil.Service
   const global = yield* Global.Service
   const location = yield* Location.Service
+  if (options?.overlay === false) return
+  if (typeof options?.overlay === "string") {
+    const directory = AbsolutePath.make(path.resolve(options.overlay))
+    return { path: directory, present: yield* fs.isDir(directory) }
+  }
   if (options?.global === false || options?.project === false || location.project.id === Project.ID.global) return
   const directory = AbsolutePath.make(path.join(global.config, "project", location.project.id))
   return { path: directory, present: yield* fs.isDir(directory) }

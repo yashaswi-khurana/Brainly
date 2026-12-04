@@ -41,6 +41,7 @@ export const registry = {
     "Stream remote desktop browser TCP traffic over one prewarmed, ticket-authenticated binary WebSocket per live browser attachment instead of per-chunk RPC.",
   marketplace: "Enable the marketplace service for browsing, previewing, and installing extensions.",
   harness: "Enable the harness store, active revision materialization, and instruction injection.",
+  harness_probe: "Enable running candidate harness probes in isolated git worktrees.",
 } as const satisfies Record<string, string>
 export type Key = keyof typeof registry
 
