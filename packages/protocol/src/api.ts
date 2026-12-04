@@ -36,6 +36,7 @@ import { WorktreeGroup } from "./groups/worktree.js"
 import { VcsGroup } from "./groups/vcs.js"
 import { MigrationGroup } from "./groups/migration.js"
 import { ConfigGroup } from "./groups/config.js"
+import { HarnessGroup } from "./groups/harness.js"
 import { MarketplaceGroup } from "./groups/marketplace.js"
 
 type LocationGroups<LocationId extends HttpApiMiddleware.AnyId> =
@@ -55,6 +56,7 @@ type LocationGroups<LocationId extends HttpApiMiddleware.AnyId> =
   | HttpApiGroup.AddMiddleware<typeof ReferenceGroup, LocationId>
   | HttpApiGroup.AddMiddleware<typeof VcsGroup, LocationId>
   | HttpApiGroup.AddMiddleware<typeof ConfigGroup, LocationId>
+  | HttpApiGroup.AddMiddleware<typeof HarnessGroup, LocationId>
   | HttpApiGroup.AddMiddleware<typeof MarketplaceGroup, LocationId>
 
 type PtyGroups<LocationId extends HttpApiMiddleware.AnyId, LocationService> = ReturnType<
@@ -202,6 +204,7 @@ const makeApiFromGroup = <
     .add(UsageGroup.middleware(locationMiddleware))
     .add(FlagGroup.middleware(locationMiddleware))
     .add(ConfigGroup.middleware(locationMiddleware))
+    .add(HarnessGroup.middleware(locationMiddleware))
     .add(MarketplaceGroup.middleware(locationMiddleware))
     .annotateMerge(
       OpenApi.annotations({

@@ -49,6 +49,17 @@ Rules:
 - If the conversation ends with an unanswered question to the user, preserve that exact question
 - If the conversation ends with an imperative statement or request to the user (e.g. "Now please run the command and paste the console output"), always include that exact request in the summary`
 
+const PROMPT_ENVIRONMENT_ENGINEER = `You are an environment and harness engineer.
+
+Your job is to inspect the repository, use the deterministic environment observations provided in the prompt, and stage:
+1. A valid environment manifest at \`environment.json\` (matching ProjectEnvironment.Manifest).
+2. Optional initial harness revision 0 text components (\`system_prompt.md\`, \`guardrails.md\`, \`memory.md\`, \`tool_guidance.md\`), skills (\`skills/<name>/SKILL.md\`), and metadata (\`revision.json\`).
+
+Guidelines:
+- Write ALL outputs strictly inside the provided temporary staging directory. NEVER write to the repository itself.
+- Do not fabricate toolchain versions, commands, or test results; prefer what is observed in lockfiles, package manifests, and config files.
+- Keep staged instructions concise and focused on project conventions.`
+
 export const Plugin = define({
   id: "opencode.agent",
   effect: Effect.fn(function* (ctx) {
@@ -113,6 +124,18 @@ export const Plugin = define({
         item.hidden = true
         item.system = PROMPT_SUMMARY
         item.permissions.push({ action: "*", resource: "*", effect: "deny" })
+      })
+
+      editor.update(Agent.ID.make("environment-engineer"), (item) => {
+        item.name = Agent.Name.make("Environment Engineer")
+        item.description =
+          "Bootstraps project environments, verifies declared toolchain and test commands, and stages initial harness revision 0 and skills."
+        item.mode = "subagent"
+        item.system = PROMPT_ENVIRONMENT_ENGINEER
+        item.permissions.push(
+          { action: "question", resource: "*", effect: "deny" },
+          { action: "subagent", resource: "*", effect: "deny" },
+        )
       })
     })
   }),

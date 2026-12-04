@@ -370,6 +370,10 @@ import type {
   ConfigShellsOutput,
   ExperimentalConfigUpdateInput,
   ExperimentalConfigUpdateOutput,
+  ExperimentalServerHarnessStatusInput,
+  ExperimentalServerHarnessStatusOutput,
+  ExperimentalServerHarnessBootstrapInput,
+  ExperimentalServerHarnessBootstrapOutput,
   ExperimentalMarketplaceSourcesInput,
   ExperimentalMarketplaceSourcesOutput,
   ExperimentalMarketplaceSearchInput,
@@ -2306,6 +2310,25 @@ const adaptGroupExperimentalConfig = (raw: RawClient["server.config"]) => ({
   update: EndpointExperimentalConfigUpdate(raw),
 })
 
+const EndpointExperimentalServerHarnessStatus =
+  (raw: RawClient["server.harness"]) => (input?: ExperimentalServerHarnessStatusInput) =>
+    preserveEffect<ExperimentalServerHarnessStatusOutput>()(
+      raw["harness.status"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalServerHarnessBootstrap =
+  (raw: RawClient["server.harness"]) => (input?: ExperimentalServerHarnessBootstrapInput) =>
+    preserveEffect<ExperimentalServerHarnessBootstrapOutput>()(
+      raw["harness.bootstrap"]({ query: { location: input?.["location"] }, payload: { force: input?.["force"] } }).pipe(
+        Effect.mapError(mapClientError),
+      ),
+    )
+
+const adaptGroupExperimentalServerHarness = (raw: RawClient["server.harness"]) => ({
+  status: EndpointExperimentalServerHarnessStatus(raw),
+  bootstrap: EndpointExperimentalServerHarnessBootstrap(raw),
+})
+
 const EndpointExperimentalMarketplaceSources =
   (raw: RawClient["server.marketplace"]) => (input?: ExperimentalMarketplaceSourcesInput) =>
     preserveEffect<ExperimentalMarketplaceSourcesOutput>()(
@@ -2381,6 +2404,7 @@ const adaptClient = (raw: RawClient) => {
       usage: adaptGroupExperimentalUsage(raw["server.usage"]),
       flag: adaptGroupExperimentalFlag(raw["server.flag"]),
       config: adaptGroupExperimentalConfig(raw["server.config"]),
+      "server.harness": adaptGroupExperimentalServerHarness(raw["server.harness"]),
       marketplace: adaptGroupExperimentalMarketplace(raw["server.marketplace"]),
     },
     message: adaptGroupMessage(raw["server.message"]),

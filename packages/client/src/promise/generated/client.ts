@@ -374,6 +374,10 @@ import type {
   ConfigShellsOutput,
   ExperimentalConfigUpdateInput,
   ExperimentalConfigUpdateOutput,
+  ExperimentalServerHarnessStatusInput,
+  ExperimentalServerHarnessStatusOutput,
+  ExperimentalServerHarnessBootstrapInput,
+  ExperimentalServerHarnessBootstrapOutput,
   ExperimentalMarketplaceSourcesInput,
   ExperimentalMarketplaceSourcesOutput,
   ExperimentalMarketplaceSearchInput,
@@ -2186,6 +2190,33 @@ export function make(options: ClientOptions) {
               successStatus: 204,
               declaredStatuses: [400, 401, 404],
               empty: true,
+            },
+            requestOptions,
+          ),
+      },
+      "server.harness": {
+        status: (input?: ExperimentalServerHarnessStatusInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerHarnessStatusOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/harness/status`,
+              query: { location: input?.["location"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        bootstrap: (input?: ExperimentalServerHarnessBootstrapInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerHarnessBootstrapOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/harness/bootstrap`,
+              query: { location: input?.["location"] },
+              body: { force: input?.["force"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 403, 404],
+              empty: false,
             },
             requestOptions,
           ),

@@ -1,6 +1,7 @@
 export * as Harness from "./harness.js"
 
 import { Schema } from "effect"
+import { ProjectEnvironment } from "./environment.js"
 import { NonNegativeInt, PositiveInt, optional } from "./schema.js"
 
 export const Component = Schema.Literals([
@@ -190,4 +191,24 @@ export class Config extends Schema.Class<Config>("Harness.Config")({
   domains: Schema.Array(Schema.NonEmptyString).pipe(optional).annotate({
     description: "Optional domain identifiers scoping harness optimization.",
   }),
+}) {}
+
+export const BootstrapStatus = Schema.Literals([
+  "uninitialized",
+  "running",
+  "awaiting_approval",
+  "verified",
+  "failed",
+]).annotate({
+  identifier: "Harness.BootstrapStatus",
+  description: "Current lifecycle state of environment and harness bootstrap.",
+})
+export type BootstrapStatus = typeof BootstrapStatus.Type
+
+export class BootstrapReport extends Schema.Class<BootstrapReport>("Harness.BootstrapReport")({
+  status: BootstrapStatus,
+  revisionID: Schema.NonEmptyString.pipe(optional),
+  diff: Schema.String.pipe(optional),
+  checks: Schema.Array(ProjectEnvironment.BootstrapCheck).pipe(optional),
+  error: Schema.String.pipe(optional),
 }) {}
