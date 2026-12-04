@@ -434,6 +434,8 @@ export type ConfigModelReasoning =
 
 export type ConfigShellOption = { path: string; name: string; acceptable: boolean }
 
+export type HarnessBootstrapStatus = "uninitialized" | "running" | "awaiting_approval" | "verified" | "failed"
+
 export type MarketplaceBundledSource = { type: "bundled" }
 
 export type MarketplaceSanitizedHttpSource = { type: "http"; url: string }
@@ -2932,6 +2934,7 @@ export type ConfigEntry =
           google_ai_plan?: boolean
           browser_stream_tunnel?: boolean
           marketplace?: boolean
+          harness?: boolean
           video_generate?: boolean | { model?: string | { providerID: string; model: string; variant?: string } }
           part_rows?: boolean
           image_generate?: boolean | { model?: string | { providerID: string; model: string; variant?: string } }
@@ -5495,6 +5498,37 @@ export type ConfigShellsOutput = Array<ConfigShellOption>
 export type ExperimentalConfigUpdateInput = { readonly shell: string | null }
 
 export type ExperimentalConfigUpdateOutput = void
+
+export type ExperimentalServerHarnessStatusInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+
+export type ExperimentalServerHarnessStatusOutput = {
+  location: LocationPublicRef
+  data: {
+    status: HarnessBootstrapStatus
+    revisionID?: string
+    diff?: string
+    checks?: Array<{ command: string; ok: boolean; durationMs: number; output?: string }>
+    error?: string
+  }
+}
+
+export type ExperimentalServerHarnessBootstrapInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly force?: boolean | undefined
+}
+
+export type ExperimentalServerHarnessBootstrapOutput = {
+  location: LocationPublicRef
+  data: {
+    status: HarnessBootstrapStatus
+    revisionID?: string
+    diff?: string
+    checks?: Array<{ command: string; ok: boolean; durationMs: number; output?: string }>
+    error?: string
+  }
+}
 
 export type ExperimentalMarketplaceSourcesInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined

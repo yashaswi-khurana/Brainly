@@ -3142,6 +3142,60 @@ export interface ExperimentalConfigApi<E = never> {
   readonly update: ExperimentalConfigUpdateOperation<E>
 }
 
+export type ExperimentalServerHarnessStatusInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+export type ExperimentalServerHarnessStatusOutput = {
+  readonly location: Location.PublicRef
+  readonly data: {
+    readonly status: "uninitialized" | "running" | "awaiting_approval" | "verified" | "failed"
+    readonly revisionID?: string | undefined
+    readonly diff?: string | undefined
+    readonly checks?:
+      | ReadonlyArray<{
+          readonly command: string
+          readonly ok: boolean
+          readonly durationMs: number
+          readonly output?: string | undefined
+        }>
+      | undefined
+    readonly error?: string | undefined
+  }
+}
+export type ExperimentalServerHarnessStatusOperation<E = never> = (
+  input?: ExperimentalServerHarnessStatusInput,
+) => Effect.Effect<ExperimentalServerHarnessStatusOutput, E>
+
+export type ExperimentalServerHarnessBootstrapInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly force?: boolean | undefined
+}
+export type ExperimentalServerHarnessBootstrapOutput = {
+  readonly location: Location.PublicRef
+  readonly data: {
+    readonly status: "uninitialized" | "running" | "awaiting_approval" | "verified" | "failed"
+    readonly revisionID?: string | undefined
+    readonly diff?: string | undefined
+    readonly checks?:
+      | ReadonlyArray<{
+          readonly command: string
+          readonly ok: boolean
+          readonly durationMs: number
+          readonly output?: string | undefined
+        }>
+      | undefined
+    readonly error?: string | undefined
+  }
+}
+export type ExperimentalServerHarnessBootstrapOperation<E = never> = (
+  input?: ExperimentalServerHarnessBootstrapInput,
+) => Effect.Effect<ExperimentalServerHarnessBootstrapOutput, E>
+
+export interface ExperimentalServerHarnessApi<E = never> {
+  readonly status: ExperimentalServerHarnessStatusOperation<E>
+  readonly bootstrap: ExperimentalServerHarnessBootstrapOperation<E>
+}
+
 export type ExperimentalMarketplaceSourcesInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
 }
@@ -3472,6 +3526,7 @@ export interface AppApi<E = never> {
     readonly usage: ExperimentalUsageApi<E>
     readonly flag: ExperimentalFlagApi<E>
     readonly config: ExperimentalConfigApi<E>
+    readonly "server.harness": ExperimentalServerHarnessApi<E>
     readonly marketplace: ExperimentalMarketplaceApi<E>
   }
   readonly message: MessageApi<E>
