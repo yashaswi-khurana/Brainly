@@ -20,6 +20,7 @@ import { InstructionDiscovery } from "../instruction-discovery.js"
 import { Instructions } from "../instructions/index.js"
 import { AgentInstructions } from "../instructions/agent.js"
 import { InstructionBuiltIns } from "../instructions/builtins.js"
+import { HarnessInstructions } from "../harness/instructions.js"
 import { Location } from "../location.js"
 import { MachineInstructions } from "../machine/instructions.js"
 import { Environments } from "../environment/environments.js"
@@ -97,6 +98,7 @@ const layer = Layer.effect(
     const discovery = yield* InstructionDiscovery.Service
     const entries = yield* InstructionEntry.Service
     const flags = yield* Flag.Service
+    const harnessInstructions = yield* HarnessInstructions.Service
     const environment = yield* Environment.Service
     const location = yield* Location.Service
     const sessionCwd = yield* SessionCwd.make
@@ -206,6 +208,7 @@ const layer = Layer.effect(
           mcp: mcpInstructions.load(tools),
           machines: machineInstructions.load(),
           entries: entries.load(sessionID),
+          harness: harnessInstructions.load(),
         },
         { concurrency: "unbounded" },
       )
@@ -223,6 +226,7 @@ const layer = Layer.effect(
           loaded.skills,
           loaded.machines,
           loaded.discovery,
+          loaded.harness,
           loaded.builtins,
           loaded.cwd,
           loaded.entries,
@@ -284,6 +288,7 @@ export const node = makeLocationNode({
     FileMutation.node,
     FileWrite.node,
     Flag.node,
+    HarnessInstructions.node,
     InstructionBuiltIns.node,
     InstructionDiscovery.node,
     InstructionEntry.node,
