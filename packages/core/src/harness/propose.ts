@@ -15,6 +15,7 @@ import { Location } from "../location.js"
 import { AbsolutePath } from "../schema.js"
 import { canonicalJson } from "../util/canonical-json.js"
 import { MAX_TOTAL_CHARS } from "./instructions.js"
+import { HarnessExperience } from "./experience.js"
 import { HarnessStore, textComponents, type TextComponent } from "./store.js"
 
 export const MAX_COMPONENT_CHARS = 12_000
@@ -126,6 +127,9 @@ export interface ProposeInput {
   readonly signal: Harness.Signal
   readonly baseline?: string
   readonly experiences?: ReadonlyArray<Harness.Experience>
+  readonly domain?: string
+  readonly touchedPaths?: ReadonlyArray<string>
+  readonly labels?: ReadonlyArray<string>
 }
 
 export interface Candidate {
@@ -142,10 +146,10 @@ export interface Interface {
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/HarnessPropose") {}
 
-function signalKey(signal: Harness.Signal, baselineId?: string) {
+function signalKey(signal: Harness.Signal, baselineId?: string, domain?: string) {
   return crypto
     .createHash("sha256")
-    .update(canonicalJson({ baselineId: baselineId ?? null, signal }))
+    .update(canonicalJson({ baselineId: baselineId ?? null, domain: domain ?? null, signal }))
     .digest("hex")
 }
 
@@ -153,11 +157,14 @@ function buildPrompt(input: {
   readonly signal: Harness.Signal
   readonly baseline?: Harness.Revision
   readonly experiences: ReadonlyArray<Harness.Experience>
+  readonly improvementPrompt: string
   readonly stagingDir: string
   readonly maxTokens: number
   readonly maxDurationMs: number
 }) {
   const lines = [
+    input.improvementPrompt.trimEnd(),
+    "",
     `Propose a minimal candidate harness revision in ${input.stagingDir}.`,
     `Signal: ${JSON.stringify(input.signal)}`,
     `Baseline revision: ${input.baseline?.id ?? "none"}`,
@@ -343,6 +350,7 @@ const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
     const config = yield* Config.Service
+    const experience = yield* HarnessExperience.Service
     const flags = yield* Flag.Service
     const global = yield* Global.Service
     const runner = yield* Runner
@@ -367,14 +375,27 @@ const layer = Layer.effect(
         return yield* new NotFoundError({ id: input.baseline })
       }
 
-      const key = signalKey(input.signal, baseline?.id)
+      const domain =
+        input.domain !== undefined || input.touchedPaths !== undefined || input.labels !== undefined
+          ? HarnessExperience.resolveDomain({
+              domain: input.domain,
+              touchedPaths: input.touchedPaths,
+              labels: input.labels,
+            })
+          : undefined
+
+      const key = signalKey(input.signal, baseline?.id, domain)
       const cached = (yield* Ref.get(cache)).get(key)
       if (cached !== undefined && (yield* store.get(cached.revision.id)) !== undefined) {
         return cached
       }
 
       const budgets = yield* resolveBudgets()
-      const experiences = input.experiences ?? []
+      const experiences =
+        input.experiences ?? (domain !== undefined ? yield* experience.read(domain) : yield* experience.read("general"))
+      const improvementPromptState = yield* experience
+        .readImprovementPrompt()
+        .pipe(Effect.catchTag("HarnessExperience.DisabledError", () => Effect.succeed({ content: "" })))
 
       const stagingDir = yield* Effect.promise(async () => {
         await fsPromises.mkdir(global.tmp, { recursive: true })
@@ -395,6 +416,7 @@ const layer = Layer.effect(
           signal: input.signal,
           baseline,
           experiences,
+          improvementPrompt: improvementPromptState.content,
           stagingDir,
           maxTokens: budgets.maxTokens,
           maxDurationMs: budgets.maxDurationMs,
@@ -491,5 +513,5 @@ const layer = Layer.effect(
 export const node = makeLocationNode({
   service: Service,
   layer,
-  deps: [Config.node, Flag.node, Global.node, HarnessStore.node, Location.node, Runner.node],
+  deps: [Config.node, Flag.node, Global.node, HarnessExperience.node, HarnessStore.node, Location.node, Runner.node],
 })
